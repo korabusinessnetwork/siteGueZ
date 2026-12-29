@@ -22,8 +22,9 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Horário e cidades ficam fora do site: a GueZ trabalha sob demanda.
 - [x] Fotos da dupla no painel (migration 0005), no ar desde 2026-12-29.
 - [x] Política de Privacidade final, com os ajustes aprovados em 2026-12-29.
+- [ ] Publicar: vídeo do topo no painel (migration 0006). Pronto na branch.
 - [ ] Painel, próximos: várias fotos por envio, lixeira, escolher capa do vídeo, editar
-      capa da Home e depoimentos, várias fotos por case.
+      depoimentos, várias fotos por case.
 - [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.
       Com domínio próprio, trocar o endereço em `index.html`, `robots.txt` e `sitemap.xml`.
 - [x] Deploy no Cloudflare (ADR-006).

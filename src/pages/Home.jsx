@@ -6,7 +6,9 @@ import Button from '../components/Button.jsx'
 import HeroVideo from '../components/HeroVideo.jsx'
 import Retrato from '../components/Retrato.jsx'
 import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
+import { VIDEO_PADRAO } from '../constants/topo.js'
 import { useDupla } from '../hooks/useDupla.js'
+import { useVideoTopo } from '../hooks/useVideoTopo.js'
 import { SITE } from '../constants/site.js'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
 import { DEPOIMENTOS } from '../constants/depoimentos.js'
@@ -16,8 +18,11 @@ const linkCls =
   'inline-flex items-center gap-2 min-h-11 text-sm md:text-[14.5px] font-semibold text-laranja-cta no-underline hover:underline'
 const container = 'mx-auto max-w-6xl px-4 md:px-8 lg:px-8'
 
+const topoCls = 'w-full aspect-[4/5] md:aspect-[9/16] md:max-h-[600px] md:w-auto md:max-w-full md:justify-self-center'
+
 export default function Home() {
   const dupla = useDupla()
+  const { fonte, usarPadrao } = useVideoTopo()
   const [nome, setNome] = useState('')
   const [canal, setCanal] = useState('')
   const navigate = useNavigate()
@@ -49,7 +54,11 @@ export default function Home() {
             <Button to="/servicos" variant="outline">Ver serviços</Button>
           </div>
         </div>
-        <HeroVideo className="w-full aspect-[4/5] md:aspect-[9/16] md:max-h-[600px] md:w-auto md:max-w-full md:justify-self-center" />
+        {fonte ? (
+          <HeroVideo key={fonte.trecho} fonte={fonte} onFalha={fonte === VIDEO_PADRAO ? undefined : usarPadrao} className={topoCls} />
+        ) : (
+          <div aria-hidden="true" className={`rounded-lg bg-marrom ${topoCls}`} />
+        )}
       </section>
 
       {/* CASES */}

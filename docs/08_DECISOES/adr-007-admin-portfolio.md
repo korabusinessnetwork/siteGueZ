@@ -47,6 +47,14 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Sem foto trocada, vale a do código (`src/constants/dupla.js`). Trocar ou tirar apaga
   do R2 só a foto anterior enviada pelo painel.
 
+## Vídeo do topo (2026-12-29)
+- A equipe troca pelo painel o vídeo que abre a Home. Tabela `topo` (migration 0006,
+  **antes** do deploy), vídeo e capa no R2.
+- MP4 ou MOV em H.264, até 30 MB: ele toca sozinho para todo visitante. HEVC é recusado
+  com a explicação de como exportar; o servidor não converte vídeo no plano grátis.
+- Sem vídeo enviado, ou se ele não abrir, vale o do código (`src/constants/topo.js`).
+  Trocar ou voltar ao original apaga do R2 só o vídeo de topo anterior.
+
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.
 - Enquanto não houver mídia no painel, o site mostra os itens de `src/constants/portfolio.js`.

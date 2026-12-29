@@ -15,6 +15,11 @@ export const MAX_TOTAL = 9 * 1000 * 1000 * 1000 // abaixo dos 10 GB grátis do R
 
 export const PESSOAS = ['lucy', 'erica'] // fotos da dupla
 export const MAX_RETRATO = 600 * 1000
+
+// Vídeo do topo: toca sozinho para todo mundo, por isso o limite menor.
+export const TIPOS_TOPO = ['video/mp4', 'video/quicktime']
+export const MAX_TOPO = 30 * 1000 * 1000
+
 export const TOTAL_VAGAS = 4 // espaços da página inicial
 
 // Espaço da página inicial: 1 a 4, null para avulso, undefined se inválido.

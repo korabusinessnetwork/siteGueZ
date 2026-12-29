@@ -11,6 +11,9 @@
 | `GET /midia/:id` e `/midia/:id-capa` | público | foto ou vídeo, com suporte a trechos |
 | `GET /api/dupla` | público | fotos da Lucy e da Érica trocadas no painel |
 | `PUT` / `DELETE /api/admin/dupla/:pessoa` | login | troca / tira a foto (`lucy` ou `erica`) |
+| `GET /api/topo` | público | vídeo do topo enviado no painel, ou `null` |
+| `PUT /api/admin/topo/capa` | login | guarda a capa e devolve o `id` do vídeo |
+| `PUT /api/admin/topo?id=` / `DELETE /api/admin/topo` | login | troca o vídeo do topo / volta ao original |
 | `GET /api/admin/midias` | login | lista e espaço usado |
 | `POST /api/admin/midias?titulo&categoria&vaga` | login | envia o arquivo no corpo |
 | `PATCH` / `DELETE /api/admin/midias/:id` | login | edita (inclui `vaga`, com troca de lugar) / exclui |

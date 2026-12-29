@@ -50,6 +50,8 @@ export async function listarPortfolio() {
 
 export const listarRetratos = async () => (await chamar('/api/dupla')).fotos
 
+export const buscarTopo = async () => (await chamar('/api/topo')).video
+
 export const listarMidias = () => chamar('/api/admin/midias')
 export const editarMidia = (id, dados) => chamar(`/api/admin/midias/${id}`, { metodo: 'PATCH', dados })
 async function enviarImagem(caminho, imagem) {
@@ -64,16 +66,23 @@ async function enviarImagem(caminho, imagem) {
 export const enviarCapa = (id, capa) => enviarImagem(`/api/admin/midias/${id}/capa`, capa)
 export const trocarRetrato = (pessoa, foto) => enviarImagem(`/api/admin/dupla/${pessoa}`, foto)
 export const tirarRetrato = (pessoa) => chamar(`/api/admin/dupla/${pessoa}`, { metodo: 'DELETE' })
+
+// A capa vai antes: o vídeo só entra no ar com ela pronta.
+export async function trocarTopo({ arquivo, capa }, aoProgredir) {
+  const { id } = await enviarImagem('/api/admin/topo/capa', capa)
+  return enviarComProgresso('PUT', `/api/admin/topo?id=${id}`, arquivo, aoProgredir)
+}
+export const tirarTopo = () => chamar('/api/admin/topo', { metodo: 'DELETE' })
+
 export const excluirMidia = (id) => chamar(`/api/admin/midias/${id}`, { metodo: 'DELETE' })
 export const renomearVagas = (nomes) => chamar('/api/admin/vagas', { metodo: 'PUT', dados: { nomes } })
 export const ordenarMidias = (ids) => chamar('/api/admin/ordem', { metodo: 'PUT', dados: { ids } })
 
 // XMLHttpRequest porque o fetch não informa o progresso do envio.
-export function enviarMidia({ arquivo, titulo, categoria, vaga }, aoProgredir) {
-  const params = new URLSearchParams({ titulo, categoria, vaga: vaga ?? '' })
+function enviarComProgresso(metodo, caminho, arquivo, aoProgredir) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', `/api/admin/midias?${params}`)
+    xhr.open(metodo, caminho)
     xhr.setRequestHeader('Content-Type', arquivo.type)
     xhr.upload.onprogress = (e) => e.lengthComputable && aoProgredir(Math.round((e.loaded / e.total) * 100))
     xhr.onload = () => {
@@ -86,4 +95,9 @@ export function enviarMidia({ arquivo, titulo, categoria, vaga }, aoProgredir) {
     xhr.onerror = () => reject(new ErroApi('falha', 'O envio foi interrompido. Confira a internet e tente de novo.'))
     xhr.send(arquivo)
   })
+}
+
+export function enviarMidia({ arquivo, titulo, categoria, vaga }, aoProgredir) {
+  const params = new URLSearchParams({ titulo, categoria, vaga: vaga ?? '' })
+  return enviarComProgresso('POST', `/api/admin/midias?${params}`, arquivo, aoProgredir)
 }

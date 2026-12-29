@@ -1,11 +1,11 @@
 import { autenticar } from './auth.js'
-import { MAX_CAPA, MAX_RETRATO, MAX_TOTAL, PESSOAS, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
+import { MAX_CAPA, MAX_RETRATO, MAX_TOPO, MAX_TOTAL, PESSOAS, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const ROTA_MIDIA = new RegExp(`^/midia/(${UUID}(?:-capa)?)$`)
 const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})(/capa)?$`)
-
 const ROTA_RETRATO = new RegExp(`^/api/admin/dupla/(${PESSOAS.join('|')})$`)
+const ID_VALIDO = new RegExp(`^${UUID}$`)
 
 const json = (dados, status = 200, cache = 'no-store') =>
   Response.json(dados, { status, headers: { 'Cache-Control': cache } })
@@ -34,6 +34,16 @@ async function listarRetratos(env) {
   return Object.fromEntries(PESSOAS.map((p) => [p, arquivos[p] ?? null]))
 }
 
+// Bytes ocupados pelas mídias. As fotos da dupla e as capas são pequenas e ficam de fora.
+const somarUso = async (env) =>
+  (await env.DB.prepare('SELECT (SELECT COALESCE(SUM(tamanho), 0) FROM midias) + (SELECT COALESCE(SUM(tamanho), 0) FROM topo) AS total').first()).total
+
+// { url, capa } do vídeo do topo enviado pelo painel, ou null.
+async function buscarTopo(env) {
+  const topo = await env.DB.prepare('SELECT arquivo FROM topo').first()
+  return topo ? { url: `/midia/${topo.arquivo}`, capa: `/midia/${topo.arquivo}-capa` } : null
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -47,6 +57,7 @@ export default {
         return json({ itens: itens.map(paraSite), nomes })
       }
       if (pathname === '/api/dupla' && method === 'GET') return json({ fotos: await listarRetratos(env) })
+      if (pathname === '/api/topo' && method === 'GET') return json({ video: await buscarTopo(env) })
       if (pathname.startsWith('/api/admin/')) {
         if (!(await autenticar(request, env))) return erro('Entre com o e-mail da GueZ.', 401)
         // Bloqueia envio disparado por outro site com a sessão de quem está logada.
@@ -72,18 +83,29 @@ async function admin(request, env, url) {
   const { pathname } = url
 
   if (pathname === '/api/admin/midias' && method === 'GET') {
-    const [itens, nomes, fotos] = await Promise.all([listar(env), listarNomes(env), listarRetratos(env)])
+    const [itens, nomes, fotos, topo, usado] = await Promise.all([
+      listar(env),
+      listarNomes(env),
+      listarRetratos(env),
+      buscarTopo(env),
+      somarUso(env),
+    ])
     return json({
       nomes,
       fotos,
+      topo,
       itens: itens.map((m) => ({ ...paraSite(m), tamanho: m.tamanho })),
-      usado: itens.reduce((soma, m) => soma + m.tamanho, 0),
+      usado,
       limite: MAX_TOTAL,
     })
   }
   if (pathname === '/api/admin/midias' && method === 'POST') return enviar(request, env, url)
   if (pathname === '/api/admin/ordem' && method === 'PUT') return ordenar(request, env)
   if (pathname === '/api/admin/vagas' && method === 'PUT') return renomearVagas(request, env)
+
+  if (pathname === '/api/admin/topo/capa' && method === 'PUT') return guardarCapaDoTopo(request, env)
+  if (pathname === '/api/admin/topo' && method === 'PUT') return trocarTopo(request, env, url)
+  if (pathname === '/api/admin/topo' && method === 'DELETE') return tirarTopo(env)
 
   const pessoa = pathname.match(ROTA_RETRATO)?.[1]
   if (pessoa && method === 'PUT') return trocarRetrato(request, env, pessoa)
@@ -112,8 +134,7 @@ async function enviar(request, env, url) {
   const problema = erroDosDados(dados) ?? erroDoArquivo({ type, size })
   if (problema) return erro(problema, 400)
 
-  const usado = (await env.DB.prepare('SELECT COALESCE(SUM(tamanho), 0) AS total FROM midias').first()).total
-  if (usado + size > MAX_TOTAL) return erro('O espaço grátis acabou. Exclua algum item antes.', 409)
+  if ((await somarUso(env)) + size > MAX_TOTAL) return erro('O espaço grátis acabou. Exclua algum item antes.', 409)
 
   const id = crypto.randomUUID()
   const salvo = await env.MIDIAS.put(id, request.body, { httpMetadata: { contentType: type } })
@@ -145,16 +166,18 @@ async function guardarCapa(request, env, id) {
   return json({ ok: true })
 }
 
+const imagemInvalida = (request, tipos, max) => {
+  const size = Number(request.headers.get('Content-Length'))
+  return !tipos.includes(request.headers.get('Content-Type')) || !(size > 0) || size > max
+}
+
 const buscarRetrato = async (env, pessoa) =>
   (await env.DB.prepare('SELECT arquivo FROM retratos WHERE pessoa = ?').bind(pessoa).first())?.arquivo
 
 // Arquivo novo a cada troca: o endereço muda e ninguém vê a foto antiga guardada.
 async function trocarRetrato(request, env, pessoa) {
+  if (imagemInvalida(request, ['image/webp', 'image/jpeg'], MAX_RETRATO)) return erro('Foto inválida.', 400)
   const tipo = request.headers.get('Content-Type')
-  const size = Number(request.headers.get('Content-Length'))
-  if (!['image/webp', 'image/jpeg'].includes(tipo) || !(size > 0) || size > MAX_RETRATO) {
-    return erro('Foto inválida.', 400)
-  }
   const anterior = await buscarRetrato(env, pessoa)
   const arquivo = crypto.randomUUID()
   await env.MIDIAS.put(arquivo, request.body, { httpMetadata: { contentType: tipo } })
@@ -174,6 +197,51 @@ async function tirarRetrato(env, pessoa) {
   const anterior = await buscarRetrato(env, pessoa)
   await env.DB.prepare('DELETE FROM retratos WHERE pessoa = ?').bind(pessoa).run()
   if (anterior) await env.MIDIAS.delete(anterior)
+  return json({ ok: true })
+}
+
+async function guardarCapaDoTopo(request, env) {
+  if (imagemInvalida(request, ['image/jpeg'], MAX_CAPA)) return erro('Capa inválida.', 400)
+  const id = crypto.randomUUID()
+  await env.MIDIAS.put(`${id}-capa`, request.body, { httpMetadata: { contentType: 'image/jpeg' } })
+  return json({ id }, 201)
+}
+
+const apagarTopo = (env, arquivo) => env.MIDIAS.delete([arquivo, `${arquivo}-capa`])
+
+// Entra no ar só depois de vídeo e capa guardados; aí o anterior sai.
+async function trocarTopo(request, env, url) {
+  const id = url.searchParams.get('id') ?? ''
+  const size = Number(request.headers.get('Content-Length'))
+  if (!ID_VALIDO.test(id) || !(await env.MIDIAS.head(`${id}-capa`))) return erro('Envie o vídeo de novo.', 400)
+  // Id já em uso é de um arquivo no ar: não pode ser sobrescrito.
+  if (await env.MIDIAS.head(id)) return erro('Envie o vídeo de novo.', 400)
+  if (request.headers.get('Content-Type') !== 'video/mp4' || !(size > 0) || size > MAX_TOPO) {
+    await env.MIDIAS.delete(`${id}-capa`)
+    return erro('Vídeo inválido. Use MP4 de até 30 MB.', 400)
+  }
+  if ((await somarUso(env)) + size > MAX_TOTAL) {
+    await env.MIDIAS.delete(`${id}-capa`)
+    return erro('O espaço grátis acabou. Exclua algum item antes.', 409)
+  }
+  const anterior = await env.DB.prepare('SELECT arquivo FROM topo').first()
+  try {
+    const guardado = await env.MIDIAS.put(id, request.body, { httpMetadata: { contentType: 'video/mp4' } })
+    await env.DB.prepare('INSERT INTO topo (id, arquivo, tamanho) VALUES (1, ?1, ?2) ON CONFLICT (id) DO UPDATE SET arquivo = ?1, tamanho = ?2')
+      .bind(id, guardado.size)
+      .run()
+  } catch (e) {
+    await apagarTopo(env, id)
+    throw e
+  }
+  if (anterior) await apagarTopo(env, anterior.arquivo)
+  return json({ ok: true })
+}
+
+async function tirarTopo(env) {
+  const anterior = await env.DB.prepare('SELECT arquivo FROM topo').first()
+  await env.DB.prepare('DELETE FROM topo').run()
+  if (anterior) await apagarTopo(env, anterior.arquivo)
   return json({ ok: true })
 }
 

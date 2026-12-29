@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Button from '../Button.jsx'
 import Retrato from '../Retrato.jsx'
+import BotaoArquivo from './BotaoArquivo.jsx'
 import EnquadrarFoto from './EnquadrarFoto.jsx'
 import { DUPLA } from '../../constants/dupla.js'
 import { TIPOS_ACEITOS } from '../../constants/midia.js'
@@ -73,23 +74,10 @@ export default function FotosDaDupla({ fotos, onPronto }) {
               </div>
             ) : (
               <div className="w-full flex flex-col gap-1.5">
-                <label className="relative grid place-items-center min-h-11 px-3 rounded-pill bg-laranja-cta hover:bg-laranja-cta-hover text-papel text-[13px] font-semibold cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-laranja-cta">
-                  <input
-                    type="file"
-                    accept={TIPOS_DE_FOTO.join(',')}
-                    disabled={Boolean(abrindo)}
-                    onChange={(e) => {
-                      const [arquivo] = e.target.files
-                      e.target.value = ''
-                      if (arquivo) escolher(pessoa, arquivo)
-                    }}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  />
-                  <span>
-                    {abrindo === pessoa.id ? 'Abrindo…' : pessoa.foto ? 'Trocar foto' : 'Colocar foto'}
-                    <span className="sr-only">{` de ${pessoa.nome}`}</span>
-                  </span>
-                </label>
+                <BotaoArquivo tipos={TIPOS_DE_FOTO} ocupado={Boolean(abrindo)} onEscolher={(arquivo) => escolher(pessoa, arquivo)}>
+                  {abrindo === pessoa.id ? 'Abrindo…' : pessoa.foto ? 'Trocar foto' : 'Colocar foto'}
+                  <span className="sr-only">{` de ${pessoa.nome}`}</span>
+                </BotaoArquivo>
                 {fotos?.[pessoa.id] && (
                   <Button type="button" size="sm" block variant="outline" onClick={() => setTirando(pessoa.id)}>
                     Tirar foto<span className="sr-only">{` de ${pessoa.nome}`}</span>

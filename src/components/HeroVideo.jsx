@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaExpand, FaPause, FaPlay, FaVolumeHigh, FaVolumeXmark } from 'react-icons/fa6'
-import capa from '../assets/capa.webp'
-
-const TRECHO = '/videos/capa.mp4' // 6 s, sem áudio: leve para abrir com a página
-const COMPLETO = '/videos/capa-completa.mp4'
 
 const prefereParado = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData)
@@ -14,8 +10,9 @@ const icone = 'grid place-items-center w-11 h-11 rounded-full bg-marrom/80 text-
 
 // Vídeo do topo. O ícone liga e desliga o som sem sair do lugar, como no Instagram;
 // tocar no vídeo mostra a opção de tela cheia. Som e tela cheia trocam o trecho mudo
-// pelo vídeo inteiro, do começo.
-export default function HeroVideo({ className = '' }) {
+// pelo vídeo inteiro, do começo; no vídeo do painel é um arquivo só, e o som entra onde
+// está. `fonte` vem de constants/topo.js, e `onFalha` avisa que ela não abre.
+export default function HeroVideo({ fonte, onFalha, className = '' }) {
   const videoRef = useRef(null)
   const [parado, setParado] = useState(prefereParado)
   const [visivel, setVisivel] = useState(false)
@@ -78,9 +75,9 @@ export default function HeroVideo({ className = '' }) {
   // Sempre dentro do toque: o iPhone só libera som em resposta direta a ele.
   const tocarComSom = () => {
     const video = videoRef.current
-    if (video.getAttribute('src') !== COMPLETO) {
+    if (video.getAttribute('src') !== fonte.completo) {
       setEsperando(true)
-      video.src = COMPLETO
+      video.src = fonte.completo
     }
     definirMudo(false)
     setParado(false)
@@ -118,9 +115,9 @@ export default function HeroVideo({ className = '' }) {
   const voltarAoTrecho = () => {
     const video = videoRef.current
     setEsperando(false)
-    if (video.getAttribute('src') !== COMPLETO) return
+    if (video.getAttribute('src') === fonte.trecho) return onFalha?.()
     definirMudo(true)
-    video.src = TRECHO
+    video.src = fonte.trecho
     video.play().catch(() => {})
   }
 
@@ -128,8 +125,8 @@ export default function HeroVideo({ className = '' }) {
     <div className={`relative overflow-hidden rounded-lg bg-marrom shadow-soft ${className}`}>
       <video
         ref={videoRef}
-        src={TRECHO}
-        poster={capa}
+        src={fonte.trecho}
+        poster={fonte.capa}
         muted
         loop
         playsInline
@@ -142,7 +139,7 @@ export default function HeroVideo({ className = '' }) {
         onWaiting={() => setEsperando(true)}
         onPlaying={() => setEsperando(false)}
         onError={voltarAoTrecho}
-        className="block w-full h-full object-cover object-[50%_12%]"
+        className={`block w-full h-full object-cover ${fonte.enquadro}`}
       />
       <button
         type="button"
