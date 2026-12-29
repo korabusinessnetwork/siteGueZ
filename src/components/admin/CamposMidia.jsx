@@ -52,7 +52,7 @@ export default function CamposMidia({ dados, onChange, itens, nomes, idAtual, er
           </optgroup>
           <option value="">Avulsos</option>
         </select>
-        <p className="text-[13px] text-marrom-label mt-1">Para trocar estes nomes, use Mudar nomes, na Página inicial do painel.</p>
+        <p className="text-[13px] text-marrom-label mt-1">Para trocar estes nomes, edite embaixo de cada imagem, no painel.</p>
         {troca && (
           <p id={`${id}-troca`} className="text-[13px] text-marrom-2 mt-1">
             {`"${ocupante.titulo}" sai deste espaço e ${destinoDoOutro}.`}

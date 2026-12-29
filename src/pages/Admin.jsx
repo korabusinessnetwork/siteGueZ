@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaPen, FaPlus } from 'react-icons/fa6'
+import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaPlus } from 'react-icons/fa6'
 import Button from '../components/Button.jsx'
+import CartaoEspaco from '../components/admin/CartaoEspaco.jsx'
 import CartaoPainel from '../components/admin/CartaoPainel.jsx'
 import EditorMidia from '../components/admin/EditorMidia.jsx'
-import NomesDosEspacos from '../components/admin/NomesDosEspacos.jsx'
 import logoMarrom from '../assets/logo-marrom.png'
 import { FILTROS, montarVagas } from '../constants/portfolio.js'
 import { tituloDaRota } from '../constants/site.js'
 import { gerarCapa } from '../lib/capaVideo.js'
-import { enviarCapa, listarMidias, ordenarMidias } from '../lib/portfolioApi.js'
+import { enviarCapa, listarMidias, ordenarMidias, renomearVagas } from '../lib/portfolioApi.js'
 
 const emGB = (bytes) => (bytes / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 const nomeDaCategoria = (id) => FILTROS.find((f) => f.id === id)?.label
@@ -20,7 +20,6 @@ export default function Admin() {
   const [painel, setPainel] = useState(null) // { itens, nomes, usado, limite }
   const [bloqueio, setBloqueio] = useState(null) // ErroApi que impede o uso
   const [editor, setEditor] = useState(null) // { chave, item, inicial }
-  const [renomeando, setRenomeando] = useState(false)
   const [aviso, setAviso] = useState(null) // { tipo: 'ok' | 'erro', texto }
   const [ordenando, setOrdenando] = useState(false)
 
@@ -61,7 +60,6 @@ export default function Admin() {
   const pronto = async (texto) => {
     await carregar()
     setEditor(null)
-    setRenomeando(false)
     setAviso({ tipo: 'ok', texto })
   }
 
@@ -79,6 +77,19 @@ export default function Admin() {
     setOrdenando(false)
   }
 
+  const renomear = async (vaga, nome) => {
+    setAviso(null)
+    try {
+      await renomearVagas({ [vaga]: nome })
+    } catch (e) {
+      return e.message
+    }
+    await carregar()
+    setAviso({ tipo: 'ok', texto: `Espaço ${vaga} agora é "${nome}".` })
+    return null
+  }
+
+  const vagas = painel ? montarVagas(painel.itens, painel.nomes) : []
   const avulsos = painel?.itens.filter((i) => !i.vaga) ?? []
 
   return (
@@ -110,32 +121,21 @@ export default function Admin() {
         ) : (
           <>
             <section aria-labelledby="painel-inicial">
-              <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-                <div>
-                  <h2 id="painel-inicial" className="font-display text-[21px] md:text-2xl">Página inicial</h2>
-                  <p className="text-sm text-marrom-2 mt-1">Os 4 cases da capa do site, nesta ordem. Toque em um para colocar ou trocar.</p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setAviso(null)
-                    setRenomeando(true)
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2"><FaPen size={11} aria-hidden="true" /> Mudar nomes</span>
-                </Button>
-              </div>
-              <ol className="list-none p-0 m-0 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                {montarVagas(painel.itens, painel.nomes).map(({ vaga, nome, item }) => (
-                  <CartaoPainel
-                    key={vaga}
+              <h2 id="painel-inicial" className="font-display text-[21px] md:text-2xl">Página inicial</h2>
+              <p className="text-sm text-marrom-2 mt-1 mb-4">
+                Os 4 cases da capa do site, nesta ordem. Toque na imagem para colocar ou trocar, e no nome para mudar.
+              </p>
+              <ol className="list-none p-0 m-0 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 items-start">
+                {vagas.map(({ vaga, nome, item }) => (
+                  <CartaoEspaco
+                    key={`${vaga}-${nome}`}
+                    vaga={vaga}
                     nome={nome}
                     item={item}
-                    espaco={vaga}
                     detalhe={item ? nomeDaCategoria(item.categoria) : 'Ainda sem mídia'}
+                    outrosNomes={vagas.filter((v) => v.vaga !== vaga).map((v) => v.nome)}
                     onAbrir={() => (item ? editar(item) : adicionar({ titulo: nome, vaga }))}
+                    onRenomear={(novo) => renomear(vaga, novo)}
                   />
                 ))}
               </ol>
@@ -154,7 +154,7 @@ export default function Admin() {
               {avulsos.length ? (
                 <ol className="list-none p-0 m-0 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {avulsos.map((item, i) => (
-                    <CartaoPainel key={item.id} nome={item.titulo} item={item} detalhe={nomeDaCategoria(item.categoria)} onAbrir={() => editar(item)}>
+                    <CartaoPainel key={item.id} item={item} detalhe={nomeDaCategoria(item.categoria)} onAbrir={() => editar(item)}>
                       {avulsos.length > 1 && (
                         <span className="flex gap-2">
                           <button type="button" className={setaCls} disabled={i === 0 || ordenando} onClick={() => mover(avulsos, i, -1)} aria-label={`Mover ${item.titulo} para antes`}>
@@ -186,14 +186,6 @@ export default function Admin() {
           </div>
         )}
       </div>
-
-      {renomeando && (
-        <NomesDosEspacos
-          vagas={montarVagas(painel.itens, painel.nomes)}
-          onPronto={pronto}
-          onFechar={() => setRenomeando(false)}
-        />
-      )}
 
       {editor && (
         <EditorMidia

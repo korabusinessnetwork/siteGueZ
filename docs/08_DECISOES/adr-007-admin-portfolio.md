@@ -38,7 +38,7 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - **Avulsos:** `vaga` vazia; aparecem só no portfólio completo.
 - A foto é reduzida no navegador (até 2000 px, WebP) antes de subir.
 - `destaque` ficou na tabela sem uso, para a troca de versão não derrubar o site.
-- Os nomes dos espaços ficam na tabela `vagas` e mudam no painel (Mudar nomes). Se o
+- Os nomes dos espaços ficam na tabela `vagas` e mudam no próprio cartão do espaço, embaixo da mídia. Se o
   espaço tem mídia, o título dela muda junto. Migration 0004, **antes** do deploy.
 
 ## Consequências
