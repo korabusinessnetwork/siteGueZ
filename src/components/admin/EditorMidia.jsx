@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { IoClose } from 'react-icons/io5'
+import { useEffect, useRef, useState } from 'react'
 import Button from '../Button.jsx'
 import CardPortfolio from '../CardPortfolio.jsx'
 import MidiaModal from '../MidiaModal.jsx'
 import CamposMidia from './CamposMidia.jsx'
 import EscolherArquivo from './EscolherArquivo.jsx'
+import Janela from './Janela.jsx'
 import { TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../../constants/midia.js'
 import { useAvisoAoSair } from '../../hooks/useAvisoAoSair.js'
 import { ehHevc, gerarCapa } from '../../lib/capaVideo.js'
@@ -13,8 +13,7 @@ import { editarMidia, enviarCapa, enviarMidia, excluirMidia, paraCard } from '..
 
 // Janela única do painel: adiciona (sem `item`) ou edita, sempre com a prévia do
 // cartão como o visitante vai ver. Só publica no botão.
-export default function EditorMidia({ item, inicial, itens, onPronto, onTrocarArquivo, onFechar }) {
-  const dialogRef = useRef(null)
+export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onTrocarArquivo, onFechar }) {
   const tituloRef = useRef(null)
   const categoriaRef = useRef(null)
   const arquivoRef = useRef(null)
@@ -28,17 +27,6 @@ export default function EditorMidia({ item, inicial, itens, onPronto, onTrocarAr
   const ocupado = progresso !== null
 
   useAvisoAoSair(ocupado)
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    const overflowAnterior = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    dialog.showModal()
-    return () => {
-      dialog.close()
-      document.body.style.overflow = overflowAnterior
-    }
-  }, [])
 
   useEffect(
     () => () => {
@@ -125,26 +113,8 @@ export default function EditorMidia({ item, inicial, itens, onPronto, onTrocarAr
   const reduziu = midia && midia.arquivo !== midia.original
 
   return (
-    <dialog
-      ref={dialogRef}
-      onCancel={(e) => {
-        if (e.target !== e.currentTarget) return
-        e.preventDefault()
-        fechar()
-      }}
-      aria-labelledby="editor-titulo"
-      className="m-0 md:m-auto w-full md:max-w-3xl h-dvh md:h-auto max-w-none max-h-none md:max-h-[92dvh] p-0 border-0 md:rounded-lg bg-creme text-marrom backdrop:bg-marrom/70"
-    >
-      <form onSubmit={publicar} noValidate className="flex flex-col h-full md:max-h-[92dvh]">
-        <div className="flex items-center gap-3 px-4 md:px-6 py-3 border-b border-linha">
-          <h2 id="editor-titulo" className="flex-1 min-w-0 font-display text-[21px]">
-            {item ? 'Editar' : 'Adicionar foto ou vídeo'}
-          </h2>
-          <button type="button" onClick={fechar} disabled={ocupado} aria-label="Fechar" className="grid place-items-center w-11 h-11 rounded-full hover:bg-creme-escuro disabled:opacity-40">
-            <IoClose size={22} aria-hidden="true" />
-          </button>
-        </div>
-
+    <Janela titulo={item ? 'Editar' : 'Adicionar foto ou vídeo'} onFechar={fechar} ocupado={ocupado}>
+      <form onSubmit={publicar} noValidate className="flex-1 min-h-0 flex flex-col">
         <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6 py-5">
           <fieldset disabled={ocupado} className="min-w-0 grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
             {previa ? (
@@ -166,6 +136,7 @@ export default function EditorMidia({ item, inicial, itens, onPronto, onTrocarAr
                   setErros((er) => ({ ...er, titulo: null, categoria: null }))
                 }}
                 itens={itens}
+                nomes={nomes}
                 idAtual={item?.id}
                 erros={erros}
                 tituloRef={tituloRef}
@@ -230,6 +201,6 @@ export default function EditorMidia({ item, inicial, itens, onPronto, onTrocarAr
       </form>
 
       {vendo && <MidiaModal previa item={previa} posicao={1} total={1} onAnterior={null} onProximo={null} onClose={() => setVendo(false)} />}
-    </dialog>
+    </Janela>
   )
 }

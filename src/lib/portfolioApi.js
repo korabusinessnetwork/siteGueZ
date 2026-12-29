@@ -41,7 +41,10 @@ export const paraCard = (m) => ({
   midia: { kind: m.tipo === 'video' ? 'file' : 'foto', src: m.url, capa: m.capa },
 })
 
-export const listarPortfolio = async () => (await chamar('/api/portfolio')).itens.map(paraCard)
+export async function listarPortfolio() {
+  const { itens, nomes } = await chamar('/api/portfolio')
+  return { itens: itens.map(paraCard), nomes }
+}
 
 export const listarMidias = () => chamar('/api/admin/midias')
 export const editarMidia = (id, dados) => chamar(`/api/admin/midias/${id}`, { metodo: 'PATCH', dados })
@@ -50,6 +53,7 @@ export async function enviarCapa(id, capa) {
   return interpretar(resp.status, resp.headers.get('Content-Type'), await resp.text())
 }
 export const excluirMidia = (id) => chamar(`/api/admin/midias/${id}`, { metodo: 'DELETE' })
+export const renomearVagas = (nomes) => chamar('/api/admin/vagas', { metodo: 'PUT', dados: { nomes } })
 export const ordenarMidias = (ids) => chamar('/api/admin/ordem', { metodo: 'PUT', dados: { ids } })
 
 // XMLHttpRequest porque o fetch não informa o progresso do envio.

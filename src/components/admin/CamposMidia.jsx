@@ -7,11 +7,11 @@ const inputCls =
 const labelCls = 'text-[13px] text-marrom-2 block mb-1.5'
 
 // Título, onde aparece e categoria: os mesmos campos ao adicionar e ao editar.
-export default function CamposMidia({ dados, onChange, itens, idAtual, erros, tituloRef, categoriaRef }) {
+export default function CamposMidia({ dados, onChange, itens, nomes, idAtual, erros, tituloRef, categoriaRef }) {
   const id = useId()
   const set = (campo, valor) => onChange({ ...dados, [campo]: valor })
 
-  const vagas = montarVagas(itens)
+  const vagas = montarVagas(itens, nomes)
   const ocupante = vagas.find((v) => v.vaga === dados.vaga)?.item
   const atual = itens.find((i) => i.id === idAtual)
   const troca = ocupante && ocupante.id !== idAtual
@@ -52,6 +52,7 @@ export default function CamposMidia({ dados, onChange, itens, idAtual, erros, ti
           </optgroup>
           <option value="">Avulsos</option>
         </select>
+        <p className="text-[13px] text-marrom-label mt-1">Para trocar estes nomes, use Mudar nomes, na Página inicial do painel.</p>
         {troca && (
           <p id={`${id}-troca`} className="text-[13px] text-marrom-2 mt-1">
             {`"${ocupante.titulo}" sai deste espaço e ${destinoDoOutro}.`}

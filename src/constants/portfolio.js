@@ -7,16 +7,17 @@ export const FILTROS = [
   { id: 'video', label: 'Vídeo' },
 ]
 
-// Os 4 espaços da página inicial, na ordem. Seguram o lugar até ganharem mídia.
+// Nomes dos 4 espaços da página inicial se o painel não responder. Os de verdade
+// vêm do painel, onde a equipe muda.
 export const CASES_DESTAQUE = ['Beca Malheiros', 'Bynice Modas', 'Escola Fernanda Carvalho', 'Abitar Home']
 
 const chave = (titulo) => titulo.trim().toLowerCase()
 
 // Os espaços com o que está em cada um: { vaga, nome, item | null }. Espaço vazio
 // mostra o case dele, ou outro que ainda não apareça, para não repetir nome.
-export function montarVagas(itens) {
+export function montarVagas(itens, nomes = CASES_DESTAQUE) {
   const usados = new Set(itens.filter((i) => i.vaga).map((i) => chave(i.titulo)))
-  const vagas = CASES_DESTAQUE.map((nome, i) => {
+  const vagas = nomes.map((nome, i) => {
     const item = itens.find((m) => m.vaga === i + 1) ?? null
     if (item) return { vaga: i + 1, nome: item.titulo, item }
     const livre = !usados.has(chave(nome))
@@ -25,17 +26,17 @@ export function montarVagas(itens) {
   })
   return vagas.map((v) => {
     if (v.nome) return v
-    const nome = CASES_DESTAQUE.find((c) => !usados.has(chave(c))) ?? 'Em breve'
+    const nome = nomes.find((c) => !usados.has(chave(c))) ?? 'Em breve'
     usados.add(chave(nome))
     return { ...v, nome }
   })
 }
 
-export const cardsDaHome = (itens) =>
-  montarVagas(itens).map(({ vaga, nome, item }) => item ?? { id: `vaga-${vaga}`, titulo: nome, vaga })
+export const cardsDaHome = (itens, nomes) =>
+  montarVagas(itens, nomes).map(({ vaga, nome, item }) => item ?? { id: `vaga-${vaga}`, titulo: nome, vaga })
 
 // Portfólio completo: página inicial primeiro, avulsos depois.
-export const montarPortfolio = (itens) => [...cardsDaHome(itens), ...itens.filter((i) => !i.vaga)]
+export const montarPortfolio = (itens, nomes) => [...cardsDaHome(itens, nomes), ...itens.filter((i) => !i.vaga)]
 
 // Só os filtros que têm algum trabalho; com menos de dois, não há o que filtrar.
 export function filtrosComItens(itens) {

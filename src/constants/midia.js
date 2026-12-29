@@ -22,10 +22,16 @@ export function lerVaga(valor) {
   return Number.isInteger(n) && n >= 1 && n <= TOTAL_VAGAS ? n : undefined
 }
 
+export function erroDoNome(nome) {
+  if (typeof nome !== 'string' || !nome.trim()) return 'Informe um nome.'
+  if (nome.trim().length > MAX_TITULO) return `Use um nome de até ${MAX_TITULO} caracteres.`
+  return null
+}
+
 // Devolve a mensagem de erro, ou null se os dados servem.
 export function erroDosDados({ titulo, categoria, vaga }) {
-  if (typeof titulo !== 'string' || !titulo.trim()) return 'Informe um título.'
-  if (titulo.trim().length > MAX_TITULO) return `Use um título de até ${MAX_TITULO} caracteres.`
+  const nome = erroDoNome(titulo)
+  if (nome) return nome
   if (!CATEGORIAS.includes(categoria)) return 'Escolha uma categoria.'
   if (vaga === undefined) return 'Escolha onde ele aparece.'
   return null

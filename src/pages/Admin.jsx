@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaPlus } from 'react-icons/fa6'
+import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaPen, FaPlus } from 'react-icons/fa6'
 import Button from '../components/Button.jsx'
 import CartaoPainel from '../components/admin/CartaoPainel.jsx'
 import EditorMidia from '../components/admin/EditorMidia.jsx'
+import NomesDosEspacos from '../components/admin/NomesDosEspacos.jsx'
 import logoMarrom from '../assets/logo-marrom.png'
 import { FILTROS, montarVagas } from '../constants/portfolio.js'
 import { tituloDaRota } from '../constants/site.js'
@@ -16,9 +17,10 @@ const setaCls = 'flex-1 grid place-items-center min-h-11 rounded-pill border bor
 
 // Painel do portfólio (ADR-007). O login é do Cloudflare Access, antes desta página.
 export default function Admin() {
-  const [painel, setPainel] = useState(null) // { itens, usado, limite }
+  const [painel, setPainel] = useState(null) // { itens, nomes, usado, limite }
   const [bloqueio, setBloqueio] = useState(null) // ErroApi que impede o uso
   const [editor, setEditor] = useState(null) // { chave, item, inicial }
+  const [renomeando, setRenomeando] = useState(false)
   const [aviso, setAviso] = useState(null) // { tipo: 'ok' | 'erro', texto }
   const [ordenando, setOrdenando] = useState(false)
 
@@ -59,6 +61,7 @@ export default function Admin() {
   const pronto = async (texto) => {
     await carregar()
     setEditor(null)
+    setRenomeando(false)
     setAviso({ tipo: 'ok', texto })
   }
 
@@ -107,10 +110,25 @@ export default function Admin() {
         ) : (
           <>
             <section aria-labelledby="painel-inicial">
-              <h2 id="painel-inicial" className="font-display text-[21px] md:text-2xl">Página inicial</h2>
-              <p className="text-sm text-marrom-2 mt-1 mb-4">Os 4 cases da capa do site, nesta ordem. Toque em um para colocar ou trocar.</p>
+              <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+                <div>
+                  <h2 id="painel-inicial" className="font-display text-[21px] md:text-2xl">Página inicial</h2>
+                  <p className="text-sm text-marrom-2 mt-1">Os 4 cases da capa do site, nesta ordem. Toque em um para colocar ou trocar.</p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setAviso(null)
+                    setRenomeando(true)
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2"><FaPen size={11} aria-hidden="true" /> Mudar nomes</span>
+                </Button>
+              </div>
               <ol className="list-none p-0 m-0 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                {montarVagas(painel.itens).map(({ vaga, nome, item }) => (
+                {montarVagas(painel.itens, painel.nomes).map(({ vaga, nome, item }) => (
                   <CartaoPainel
                     key={vaga}
                     nome={nome}
@@ -169,12 +187,21 @@ export default function Admin() {
         )}
       </div>
 
+      {renomeando && (
+        <NomesDosEspacos
+          vagas={montarVagas(painel.itens, painel.nomes)}
+          onPronto={pronto}
+          onFechar={() => setRenomeando(false)}
+        />
+      )}
+
       {editor && (
         <EditorMidia
           key={editor.chave}
           item={editor.item}
           inicial={editor.inicial}
           itens={painel.itens}
+          nomes={painel.nomes}
           onPronto={pronto}
           onTrocarArquivo={(item) => adicionar({ titulo: item.titulo, categoria: item.categoria, vaga: item.vaga })}
           onFechar={() => setEditor(null)}

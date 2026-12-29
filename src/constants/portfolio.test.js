@@ -14,6 +14,10 @@ describe('página inicial', () => {
   it('case levado para outro espaço não aparece duas vezes', () => {
     expect(titulos(cardsDaHome([item('Beca Malheiros', 2)]))).toEqual(['Bynice Modas', 'Beca Malheiros', 'Escola Fernanda Carvalho', 'Abitar Home'])
   })
+  it('usa os nomes configurados no painel', () => {
+    const nomes = ['Um', 'Dois', 'Três', 'Quatro']
+    expect(titulos(cardsDaHome([item('Teste', 4)], nomes))).toEqual(['Um', 'Dois', 'Três', 'Teste'])
+  })
   it('são sempre 4 espaços', () => {
     expect(montarVagas([1, 2, 3, 4].map((v) => item(`Case ${v}`, v))).every((v) => v.item)).toBe(true)
     expect(cardsDaHome([item('A'), item('B', 1)])).toHaveLength(4)

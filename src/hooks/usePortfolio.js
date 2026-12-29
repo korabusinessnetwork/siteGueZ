@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { montarPortfolio } from '../constants/portfolio.js'
 import { listarPortfolio } from '../lib/portfolioApi.js'
 
-// Destaques primeiro, avulsos depois. Sem painel (ou fora do ar), só os cases fixos.
+// Página inicial primeiro, avulsos depois. Sem painel, só os nomes dos espaços.
 export function usePortfolio() {
   const [itens, setItens] = useState(() => montarPortfolio([]))
   useEffect(() => {
     let ativo = true
     listarPortfolio()
-      .then((doPainel) => ativo && setItens(montarPortfolio(doPainel)))
+      .then(({ itens, nomes }) => ativo && setItens(montarPortfolio(itens, nomes)))
       .catch(() => {})
     return () => {
       ativo = false

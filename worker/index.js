@@ -1,5 +1,5 @@
 import { autenticar } from './auth.js'
-import { MAX_CAPA, MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDosDados, lerVaga } from '../src/constants/midia.js'
+import { MAX_CAPA, MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const ROTA_MIDIA = new RegExp(`^/midia/(${UUID}(?:-capa)?)$`)
@@ -22,6 +22,9 @@ const paraSite = (m) => ({
 const listar = async (env) =>
   (await env.DB.prepare('SELECT * FROM midias ORDER BY ordem, criado_em DESC').all()).results
 
+const listarNomes = async (env) =>
+  (await env.DB.prepare('SELECT nome FROM vagas ORDER BY vaga').all()).results.map((v) => v.nome)
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -31,7 +34,8 @@ export default {
       const midia = pathname.match(ROTA_MIDIA)
       if (midia && (method === 'GET' || method === 'HEAD')) return await servirMidia(request, env, midia[1])
       if (pathname === '/api/portfolio' && method === 'GET') {
-        return json({ itens: (await listar(env)).map(paraSite) }, 200)
+        const [itens, nomes] = await Promise.all([listar(env), listarNomes(env)])
+        return json({ itens: itens.map(paraSite), nomes })
       }
       if (pathname.startsWith('/api/admin/')) {
         if (!(await autenticar(request, env))) return erro('Entre com o e-mail da GueZ.', 401)
@@ -57,8 +61,9 @@ async function admin(request, env, url) {
   const { pathname } = url
 
   if (pathname === '/api/admin/midias' && method === 'GET') {
-    const itens = await listar(env)
+    const [itens, nomes] = await Promise.all([listar(env), listarNomes(env)])
     return json({
+      nomes,
       itens: itens.map((m) => ({ ...paraSite(m), tamanho: m.tamanho })),
       usado: itens.reduce((soma, m) => soma + m.tamanho, 0),
       limite: MAX_TOTAL,
@@ -66,6 +71,7 @@ async function admin(request, env, url) {
   }
   if (pathname === '/api/admin/midias' && method === 'POST') return enviar(request, env, url)
   if (pathname === '/api/admin/ordem' && method === 'PUT') return ordenar(request, env)
+  if (pathname === '/api/admin/vagas' && method === 'PUT') return renomearVagas(request, env)
 
   const [, id, capa] = pathname.match(ROTA_ITEM) ?? []
   if (capa) return method === 'PUT' ? guardarCapa(request, env, id) : erro('Não encontrado.', 404)
@@ -165,6 +171,22 @@ async function ordenar(request, env) {
   )
     .bind(JSON.stringify(ids))
     .run()
+  return json({ ok: true })
+}
+
+// Recebe só os espaços que mudaram: { nomes: { "3": "Nome novo" } }. A mídia que
+// está no espaço muda junto, para o nome ser um só no painel e no site.
+async function renomearVagas(request, env) {
+  const nomes = Object.entries((await lerJson(request))?.nomes ?? {}).map(([vaga, nome]) => [lerVaga(vaga), nome])
+  if (!nomes.length || nomes.some(([vaga]) => !vaga)) return erro('Dados inválidos.', 400)
+  const problema = nomes.map(([, nome]) => erroDoNome(nome)).find(Boolean)
+  if (problema) return erro(problema, 400)
+  await env.DB.batch(
+    nomes.flatMap(([vaga, nome]) => [
+      env.DB.prepare('UPDATE vagas SET nome = ? WHERE vaga = ?').bind(nome.trim(), vaga),
+      env.DB.prepare('UPDATE midias SET titulo = ? WHERE vaga = ?').bind(nome.trim(), vaga),
+    ]),
+  )
   return json({ ok: true })
 }
 

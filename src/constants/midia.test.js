@@ -15,7 +15,7 @@ describe('regras de mídia', () => {
   })
   it('exige título e categoria válidos', () => {
     expect(erroDosDados({ titulo: 'Case', categoria: 'foto', vaga: null })).toBeNull()
-    expect(erroDosDados({ titulo: '  ', categoria: 'foto', vaga: null })).toMatch('título')
+    expect(erroDosDados({ titulo: '  ', categoria: 'foto', vaga: null })).toMatch('nome')
     expect(erroDosDados({ titulo: 'x'.repeat(81), categoria: 'foto', vaga: null })).toMatch('80')
     expect(erroDosDados({ titulo: 'Case', categoria: 'todos', vaga: null })).toMatch('categoria')
   })
