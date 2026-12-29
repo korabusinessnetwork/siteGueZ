@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '../Button.jsx'
 import HeroVideo from '../HeroVideo.jsx'
 import Janela from './Janela.jsx'
+import { TOPO_PESADO } from '../../constants/midia.js'
 import { fonteDoTopo } from '../../constants/topo.js'
 import { useAvisoAoSair } from '../../hooks/useAvisoAoSair.js'
 import { trocarTopo } from '../../lib/portfolioApi.js'
@@ -35,6 +36,11 @@ export default function TrocarVideoTopo({ video, apagaAnterior, onPronto, onFech
           <p className="text-sm text-marrom-2">Como fica no celular</p>
           <HeroVideo fonte={fonte} onFalha={() => setErro('Este vídeo parou de abrir. Escolha de novo.')} className="w-60 max-w-full aspect-[4/5] shrink-0" />
           <p className="text-[13px] text-marrom-label">{`Tamanho: ${emTamanho(video.arquivo.size)}.`}</p>
+          {video.arquivo.size > TOPO_PESADO && (
+            <p className="text-sm max-w-sm text-center">
+              Este vídeo é pesado e pode demorar para abrir no 4G. Exportar em 720p deixa o site mais rápido.
+            </p>
+          )}
           {video.deitado && (
             <p className="text-sm max-w-sm text-center">Este vídeo está deitado, então o site corta as laterais. Um vídeo em pé aparece melhor.</p>
           )}

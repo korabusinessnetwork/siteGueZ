@@ -218,7 +218,7 @@ async function trocarTopo(request, env, url) {
   if (await env.MIDIAS.head(id)) return erro('Envie o vídeo de novo.', 400)
   if (request.headers.get('Content-Type') !== 'video/mp4' || !(size > 0) || size > MAX_TOPO) {
     await env.MIDIAS.delete(`${id}-capa`)
-    return erro('Vídeo inválido. Use MP4 de até 30 MB.', 400)
+    return erro('Vídeo inválido. Use MP4 de até 100 MB.', 400)
   }
   if ((await somarUso(env)) + size > MAX_TOTAL) {
     await env.MIDIAS.delete(`${id}-capa`)

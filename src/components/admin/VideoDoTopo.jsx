@@ -74,7 +74,7 @@ export default function VideoDoTopo({ topo, onPronto }) {
         </div>
       </div>
       {erro && <p role="alert" className="text-sm text-laranja-cta mt-3 max-w-lg">{erro}</p>}
-      <p id="topo-ajuda" className="text-[13px] text-marrom-label mt-3 max-w-lg">Vídeo em pé, em MP4 ou MOV, até 30 MB. Quanto mais leve, mais rápido o site abre.</p>
+      <p id="topo-ajuda" className="text-[13px] text-marrom-label mt-3 max-w-lg">Vídeo em pé, em MP4 ou MOV, até 100 MB. Quanto mais leve, mais rápido o site abre.</p>
       {escolhido && (
         <TrocarVideoTopo
           key={escolhido.url}

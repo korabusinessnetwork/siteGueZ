@@ -24,7 +24,7 @@ it('lê o codec', async () => {
 it('recusa no topo o que não abre em todo celular', async () => {
   await expect(prepararVideoTopo(video('x', 'a.webm', 'video/webm'))).rejects.toThrow('MP4 ou MOV')
   await expect(prepararVideoTopo(video('', 'a.mp4', 'video/mp4'))).rejects.toThrow('vazio')
-  await expect(prepararVideoTopo({ name: 'a.mov', type: 'video/quicktime', size: MAX_TOPO + 1 })).rejects.toThrow('30 MB')
+  await expect(prepararVideoTopo({ name: 'a.mov', type: 'video/quicktime', size: MAX_TOPO + 1 })).rejects.toThrow('100 MB')
   await expect(prepararVideoTopo(video('moov stsd hvc1', 'IMG_1.MOV'))).rejects.toThrow('HEVC')
   await expect(prepararVideoTopo(video('moov stsd ap4h', 'a.mov'))).rejects.toThrow('H.264')
 })

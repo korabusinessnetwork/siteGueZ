@@ -50,7 +50,8 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 ## Vídeo do topo (2026-12-29)
 - A equipe troca pelo painel o vídeo que abre a Home. Tabela `topo` (migration 0006,
   **antes** do deploy), vídeo e capa no R2.
-- MP4 ou MOV em H.264, até 30 MB: ele toca sozinho para todo visitante. HEVC é recusado
+- MP4 ou MOV em H.264, até 100 MB (limite real do plano grátis: 104.857.600 bytes). Ele
+  toca sozinho para todo visitante, então acima de 30 MB o painel avisa. HEVC é recusado
   com a explicação de como exportar; o servidor não converte vídeo no plano grátis.
 - Sem vídeo enviado, ou se ele não abrir, vale o do código (`src/constants/topo.js`).
   Trocar ou voltar ao original apaga do R2 só o vídeo de topo anterior.

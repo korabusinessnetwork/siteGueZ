@@ -68,7 +68,7 @@ export async function prepararVideoTopo(original) {
   }
   if (!(original.size > 0)) throw new Error('O arquivo está vazio.')
   if (original.size > MAX_TOPO) {
-    throw new Error('O vídeo passa de 30 MB e deixaria o site lento. Corte um trecho menor ou exporte em 720p.')
+    throw new Error('O vídeo passa de 100 MB. Corte um trecho menor ou exporte em 1080p ou 720p.')
   }
   const codec = await lerCodec(original)
   if (codec === 'hevc') {
