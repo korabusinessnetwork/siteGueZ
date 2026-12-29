@@ -1,6 +1,6 @@
 import Button from '../components/Button.jsx'
 import Retrato from '../components/Retrato.jsx'
-import { DUPLA } from '../constants/dupla.js'
+import { useDupla } from '../hooks/useDupla.js'
 
 const PROCESSO = [
   { t: 'Conversa e briefing', d: 'A gente escuta sua marca, seu momento e o que você quer contar.' },
@@ -10,6 +10,7 @@ const PROCESSO = [
 ]
 
 export default function Sobre() {
+  const dupla = useDupla()
   return (
     <div className="mx-auto max-w-4xl px-4 md:px-8 py-10 md:py-12 lg:py-14">
       <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mb-3">
@@ -23,7 +24,7 @@ export default function Sobre() {
 
       {/* A DUPLA */}
       <div className="grid grid-cols-2 gap-6 md:gap-10 mt-10 max-w-md">
-        {DUPLA.map((p) => (
+        {dupla.map((p) => (
           <div key={p.nome} className="text-center">
             <Retrato pessoa={p} className="w-28 h-28 md:w-36 md:h-36 mx-auto" />
             <div className="text-[15px] font-semibold mt-3">{p.nome}</div>

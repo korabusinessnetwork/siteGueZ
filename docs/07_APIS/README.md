@@ -9,6 +9,8 @@
 | `GET /api/portfolio` | público | itens na ordem do painel |
 | `GET /videos/*` | público | vídeos de `public/videos`, com suporte a trechos |
 | `GET /midia/:id` e `/midia/:id-capa` | público | foto ou vídeo, com suporte a trechos |
+| `GET /api/dupla` | público | fotos da Lucy e da Érica trocadas no painel |
+| `PUT` / `DELETE /api/admin/dupla/:pessoa` | login | troca / tira a foto (`lucy` ou `erica`) |
 | `GET /api/admin/midias` | login | lista e espaço usado |
 | `POST /api/admin/midias?titulo&categoria&vaga` | login | envia o arquivo no corpo |
 | `PATCH` / `DELETE /api/admin/midias/:id` | login | edita (inclui `vaga`, com troca de lugar) / exclui |

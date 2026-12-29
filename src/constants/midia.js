@@ -13,6 +13,8 @@ export const MAX_ARQUIVO = 95 * 1000 * 1000 // o Cloudflare grátis recusa acima
 export const MAX_CAPA = 600 * 1000
 export const MAX_TOTAL = 9 * 1000 * 1000 * 1000 // abaixo dos 10 GB grátis do R2
 
+export const PESSOAS = ['lucy', 'erica'] // fotos da dupla
+export const MAX_RETRATO = 600 * 1000
 export const TOTAL_VAGAS = 4 // espaços da página inicial
 
 // Espaço da página inicial: 1 a 4, null para avulso, undefined se inválido.

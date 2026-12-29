@@ -20,8 +20,9 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Nomes dos espaços no cartão e Home nova publicados (2026-12-29, migration 0004).
       Cópia dos dados de antes em `midias_copia_20261229b`.
 - [x] Horário e cidades ficam fora do site: a GueZ trabalha sob demanda.
+- [ ] Publicar: fotos da dupla no painel (migration 0005). Pronto na branch.
 - [ ] Painel, próximos: várias fotos por envio, lixeira, escolher capa do vídeo, editar
-      capa da Home, fotos da dupla e depoimentos, várias fotos por case.
+      capa da Home e depoimentos, várias fotos por case.
 - [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.
       Com domínio próprio, trocar o endereço em `index.html`, `robots.txt` e `sitemap.xml`.
 - [x] Deploy no Cloudflare (ADR-006).

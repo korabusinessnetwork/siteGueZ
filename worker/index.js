@@ -1,9 +1,11 @@
 import { autenticar } from './auth.js'
-import { MAX_CAPA, MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
+import { MAX_CAPA, MAX_RETRATO, MAX_TOTAL, PESSOAS, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const ROTA_MIDIA = new RegExp(`^/midia/(${UUID}(?:-capa)?)$`)
 const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})(/capa)?$`)
+
+const ROTA_RETRATO = new RegExp(`^/api/admin/dupla/(${PESSOAS.join('|')})$`)
 
 const json = (dados, status = 200, cache = 'no-store') =>
   Response.json(dados, { status, headers: { 'Cache-Control': cache } })
@@ -25,6 +27,13 @@ const listar = async (env) =>
 const listarNomes = async (env) =>
   (await env.DB.prepare('SELECT nome FROM vagas ORDER BY vaga').all()).results.map((v) => v.nome)
 
+// { lucy: '/midia/...' | null, erica: ... }
+async function listarRetratos(env) {
+  const { results } = await env.DB.prepare('SELECT pessoa, arquivo FROM retratos').all()
+  const arquivos = Object.fromEntries(results.map((r) => [r.pessoa, `/midia/${r.arquivo}`]))
+  return Object.fromEntries(PESSOAS.map((p) => [p, arquivos[p] ?? null]))
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -37,6 +46,7 @@ export default {
         const [itens, nomes] = await Promise.all([listar(env), listarNomes(env)])
         return json({ itens: itens.map(paraSite), nomes })
       }
+      if (pathname === '/api/dupla' && method === 'GET') return json({ fotos: await listarRetratos(env) })
       if (pathname.startsWith('/api/admin/')) {
         if (!(await autenticar(request, env))) return erro('Entre com o e-mail da GueZ.', 401)
         // Bloqueia envio disparado por outro site com a sessão de quem está logada.
@@ -62,9 +72,10 @@ async function admin(request, env, url) {
   const { pathname } = url
 
   if (pathname === '/api/admin/midias' && method === 'GET') {
-    const [itens, nomes] = await Promise.all([listar(env), listarNomes(env)])
+    const [itens, nomes, fotos] = await Promise.all([listar(env), listarNomes(env), listarRetratos(env)])
     return json({
       nomes,
+      fotos,
       itens: itens.map((m) => ({ ...paraSite(m), tamanho: m.tamanho })),
       usado: itens.reduce((soma, m) => soma + m.tamanho, 0),
       limite: MAX_TOTAL,
@@ -73,6 +84,10 @@ async function admin(request, env, url) {
   if (pathname === '/api/admin/midias' && method === 'POST') return enviar(request, env, url)
   if (pathname === '/api/admin/ordem' && method === 'PUT') return ordenar(request, env)
   if (pathname === '/api/admin/vagas' && method === 'PUT') return renomearVagas(request, env)
+
+  const pessoa = pathname.match(ROTA_RETRATO)?.[1]
+  if (pessoa && method === 'PUT') return trocarRetrato(request, env, pessoa)
+  if (pessoa && method === 'DELETE') return tirarRetrato(env, pessoa)
 
   const [, id, capa] = pathname.match(ROTA_ITEM) ?? []
   if (capa) return method === 'PUT' ? guardarCapa(request, env, id) : erro('Não encontrado.', 404)
@@ -127,6 +142,38 @@ async function guardarCapa(request, env, id) {
   if (item?.tipo !== 'video') return erro('Esse vídeo não existe mais.', 404)
   await env.MIDIAS.put(`${id}-capa`, request.body, { httpMetadata: { contentType: 'image/jpeg' } })
   await env.DB.prepare('UPDATE midias SET capa = 1 WHERE id = ?').bind(id).run()
+  return json({ ok: true })
+}
+
+const buscarRetrato = async (env, pessoa) =>
+  (await env.DB.prepare('SELECT arquivo FROM retratos WHERE pessoa = ?').bind(pessoa).first())?.arquivo
+
+// Arquivo novo a cada troca: o endereço muda e ninguém vê a foto antiga guardada.
+async function trocarRetrato(request, env, pessoa) {
+  const tipo = request.headers.get('Content-Type')
+  const size = Number(request.headers.get('Content-Length'))
+  if (!['image/webp', 'image/jpeg'].includes(tipo) || !(size > 0) || size > MAX_RETRATO) {
+    return erro('Foto inválida.', 400)
+  }
+  const anterior = await buscarRetrato(env, pessoa)
+  const arquivo = crypto.randomUUID()
+  await env.MIDIAS.put(arquivo, request.body, { httpMetadata: { contentType: tipo } })
+  try {
+    await env.DB.prepare('INSERT INTO retratos (pessoa, arquivo) VALUES (?1, ?2) ON CONFLICT (pessoa) DO UPDATE SET arquivo = ?2')
+      .bind(pessoa, arquivo)
+      .run()
+  } catch (e) {
+    await env.MIDIAS.delete(arquivo)
+    throw e
+  }
+  if (anterior) await env.MIDIAS.delete(anterior)
+  return json({ ok: true })
+}
+
+async function tirarRetrato(env, pessoa) {
+  const anterior = await buscarRetrato(env, pessoa)
+  await env.DB.prepare('DELETE FROM retratos WHERE pessoa = ?').bind(pessoa).run()
+  if (anterior) await env.MIDIAS.delete(anterior)
   return json({ ok: true })
 }
 

@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx'
 import CartaoEspaco from '../components/admin/CartaoEspaco.jsx'
 import CartaoPainel from '../components/admin/CartaoPainel.jsx'
 import EditorMidia from '../components/admin/EditorMidia.jsx'
+import FotosDaDupla from '../components/admin/FotosDaDupla.jsx'
 import logoMarrom from '../assets/logo-marrom.png'
 import { FILTROS, montarVagas } from '../constants/portfolio.js'
 import { tituloDaRota } from '../constants/site.js'
@@ -17,7 +18,7 @@ const setaCls = 'flex-1 grid place-items-center min-h-11 rounded-pill border bor
 
 // Painel do portfólio (ADR-007). O login é do Cloudflare Access, antes desta página.
 export default function Admin() {
-  const [painel, setPainel] = useState(null) // { itens, nomes, usado, limite }
+  const [painel, setPainel] = useState(null) // { itens, nomes, fotos, usado, limite }
   const [bloqueio, setBloqueio] = useState(null) // ErroApi que impede o uso
   const [editor, setEditor] = useState(null) // { chave, item, inicial }
   const [aviso, setAviso] = useState(null) // { tipo: 'ok' | 'erro', texto }
@@ -171,6 +172,12 @@ export default function Admin() {
               ) : (
                 <p className="text-sm text-marrom-2">Nenhum avulso ainda.</p>
               )}
+            </section>
+
+            <section aria-labelledby="painel-dupla" className="mt-10 md:mt-12">
+              <h2 id="painel-dupla" className="font-display text-[21px] md:text-2xl">Lucy e Érica</h2>
+              <p className="text-sm text-marrom-2 mt-1 mb-4">As fotos de vocês na página inicial e na página Sobre.</p>
+              <FotosDaDupla fotos={painel.fotos} onPronto={pronto} />
             </section>
 
             <p className="text-[13px] text-marrom-label mt-10">{`${emGB(painel.usado)} de ${emGB(painel.limite)} GB usados`}</p>

@@ -1,7 +1,7 @@
 import lucy from '../assets/lucy.webp'
 
-// `foto` vazia mostra a inicial no lugar do retrato.
+// `foto` é a que vale enquanto ninguém trocar pelo painel; vazia, mostra a inicial.
 export const DUPLA = [
-  { nome: 'Lucy Freitas', papel: 'Storymaker', inicial: 'L', foto: lucy },
-  { nome: 'Érica Schmidt', papel: 'Marketing & fotografia', inicial: 'É', foto: '' },
+  { id: 'lucy', nome: 'Lucy Freitas', papel: 'Storymaker', inicial: 'L', foto: lucy },
+  { id: 'erica', nome: 'Érica Schmidt', papel: 'Marketing & fotografia', inicial: 'É', foto: '' },
 ]

@@ -18,6 +18,8 @@ function interpretar(status, tipo, corpo) {
   return dados
 }
 
+const SEM_RESPOSTA = 'Sem resposta. Confira a internet ou recarregue a página para entrar de novo.'
+
 async function chamar(caminho, { metodo = 'GET', dados } = {}) {
   let resp
   try {
@@ -26,7 +28,7 @@ async function chamar(caminho, { metodo = 'GET', dados } = {}) {
       ...(dados && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) }),
     })
   } catch {
-    throw new ErroApi('falha', 'Sem resposta. Confira a internet ou recarregue a página para entrar de novo.')
+    throw new ErroApi('falha', SEM_RESPOSTA)
   }
   return interpretar(resp.status, resp.headers.get('Content-Type'), await resp.text())
 }
@@ -46,12 +48,22 @@ export async function listarPortfolio() {
   return { itens: itens.map(paraCard), nomes }
 }
 
+export const listarRetratos = async () => (await chamar('/api/dupla')).fotos
+
 export const listarMidias = () => chamar('/api/admin/midias')
 export const editarMidia = (id, dados) => chamar(`/api/admin/midias/${id}`, { metodo: 'PATCH', dados })
-export async function enviarCapa(id, capa) {
-  const resp = await fetch(`/api/admin/midias/${id}/capa`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: capa })
+async function enviarImagem(caminho, imagem) {
+  let resp
+  try {
+    resp = await fetch(caminho, { method: 'PUT', headers: { 'Content-Type': imagem.type }, body: imagem })
+  } catch {
+    throw new ErroApi('falha', SEM_RESPOSTA)
+  }
   return interpretar(resp.status, resp.headers.get('Content-Type'), await resp.text())
 }
+export const enviarCapa = (id, capa) => enviarImagem(`/api/admin/midias/${id}/capa`, capa)
+export const trocarRetrato = (pessoa, foto) => enviarImagem(`/api/admin/dupla/${pessoa}`, foto)
+export const tirarRetrato = (pessoa) => chamar(`/api/admin/dupla/${pessoa}`, { metodo: 'DELETE' })
 export const excluirMidia = (id) => chamar(`/api/admin/midias/${id}`, { metodo: 'DELETE' })
 export const renomearVagas = (nomes) => chamar('/api/admin/vagas', { metodo: 'PUT', dados: { nomes } })
 export const ordenarMidias = (ids) => chamar('/api/admin/ordem', { metodo: 'PUT', dados: { ids } })

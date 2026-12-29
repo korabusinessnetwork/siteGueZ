@@ -6,7 +6,7 @@ import Button from '../components/Button.jsx'
 import HeroVideo from '../components/HeroVideo.jsx'
 import Retrato from '../components/Retrato.jsx'
 import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
-import { DUPLA } from '../constants/dupla.js'
+import { useDupla } from '../hooks/useDupla.js'
 import { SITE } from '../constants/site.js'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
 import { DEPOIMENTOS } from '../constants/depoimentos.js'
@@ -17,6 +17,7 @@ const linkCls =
 const container = 'mx-auto max-w-6xl px-4 md:px-8 lg:px-8'
 
 export default function Home() {
+  const dupla = useDupla()
   const [nome, setNome] = useState('')
   const [canal, setCanal] = useState('')
   const navigate = useNavigate()
@@ -77,7 +78,7 @@ export default function Home() {
           </p>
         </div>
         <div className="flex gap-4 md:gap-5 lg:gap-6 mt-2 md:mt-0">
-          {DUPLA.map((p) => (
+          {dupla.map((p) => (
             <div key={p.nome} className="text-center flex-1">
               <Retrato pessoa={p} className="w-[76px] h-[76px] md:w-[100px] md:h-[100px] lg:w-[140px] lg:h-[140px] mx-auto" />
               <div className="text-[13px] md:text-[14px] lg:text-[15px] font-semibold mt-2 md:mt-3">{p.nome}</div>

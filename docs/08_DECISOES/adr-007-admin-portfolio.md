@@ -41,6 +41,12 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Os nomes dos espaços ficam na tabela `vagas` e mudam no próprio cartão do espaço, embaixo da mídia. Se o
   espaço tem mídia, o título dela muda junto. Migration 0004, **antes** do deploy.
 
+## Fotos da dupla (2026-12-29)
+- A equipe troca as fotos da Lucy e da Érica no painel, com enquadramento em círculo.
+  Tabela `retratos` (migration 0005, **antes** do deploy) e arquivo no R2.
+- Sem foto trocada, vale a do código (`src/constants/dupla.js`). Trocar ou tirar apaga
+  do R2 só a foto anterior enviada pelo painel.
+
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.
 - Enquanto não houver mídia no painel, o site mostra os itens de `src/constants/portfolio.js`.
