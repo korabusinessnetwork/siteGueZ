@@ -1,9 +1,9 @@
 import { autenticar } from './auth.js'
-import { MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../src/constants/midia.js'
+import { MAX_CAPA, MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../src/constants/midia.js'
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
-const ROTA_MIDIA = new RegExp(`^/midia/(${UUID})$`)
-const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})$`)
+const ROTA_MIDIA = new RegExp(`^/midia/(${UUID}(?:-capa)?)$`)
+const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})(/capa)?$`)
 
 const json = (dados, status = 200, cache = 'no-store') =>
   Response.json(dados, { status, headers: { 'Cache-Control': cache } })
@@ -16,6 +16,7 @@ const paraSite = (m) => ({
   tipo: m.tipo,
   destaque: Boolean(m.destaque),
   url: `/midia/${m.id}`,
+  capa: m.capa ? `/midia/${m.id}-capa` : null,
 })
 
 const listar = async (env) =>
@@ -66,12 +67,13 @@ async function admin(request, env, url) {
   if (pathname === '/api/admin/midias' && method === 'POST') return enviar(request, env, url)
   if (pathname === '/api/admin/ordem' && method === 'PUT') return ordenar(request, env)
 
-  const id = pathname.match(ROTA_ITEM)?.[1]
+  const [, id, capa] = pathname.match(ROTA_ITEM) ?? []
+  if (capa) return method === 'PUT' ? guardarCapa(request, env, id) : erro('Não encontrado.', 404)
   if (id && method === 'PATCH') return editar(request, env, id)
   if (id && method === 'DELETE') {
     const { meta } = await env.DB.prepare('DELETE FROM midias WHERE id = ?').bind(id).run()
     if (!meta.changes) return erro('Esse item não existe mais.', 404)
-    await env.MIDIAS.delete(id)
+    await env.MIDIAS.delete([id, `${id}-capa`])
     return json({ ok: true })
   }
   return erro('Não encontrado.', 404)
@@ -104,6 +106,18 @@ async function enviar(request, env, url) {
     throw e
   }
   return json({ id }, 201)
+}
+
+async function guardarCapa(request, env, id) {
+  const size = Number(request.headers.get('Content-Length'))
+  if (request.headers.get('Content-Type') !== 'image/jpeg' || !(size > 0) || size > MAX_CAPA) {
+    return erro('Capa inválida.', 400)
+  }
+  const item = await env.DB.prepare('SELECT tipo FROM midias WHERE id = ?').bind(id).first()
+  if (item?.tipo !== 'video') return erro('Esse vídeo não existe mais.', 404)
+  await env.MIDIAS.put(`${id}-capa`, request.body, { httpMetadata: { contentType: 'image/jpeg' } })
+  await env.DB.prepare('UPDATE midias SET capa = 1 WHERE id = ?').bind(id).run()
+  return json({ ok: true })
 }
 
 const lerJson = (request) => request.json().catch(() => null)

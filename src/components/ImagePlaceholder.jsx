@@ -11,6 +11,7 @@ export default function ImagePlaceholder({
   bordered = true,
   inicial,
   marca = false,
+  marcaClassName = 'h-8 md:h-10',
 }) {
   const shape = circle ? 'rounded-full' : rounded
   const border = bordered ? 'border border-linha' : ''
@@ -21,7 +22,7 @@ export default function ImagePlaceholder({
       aria-label={label}
     >
       {inicial && <span className="font-display text-3xl md:text-4xl">{inicial}</span>}
-      {marca && <img src={logoMarrom} alt="" className="h-8 md:h-10 w-auto opacity-40" />}
+      {marca && <img src={logoMarrom} alt="" className={`${marcaClassName} w-auto opacity-40`} />}
     </div>
   )
 }

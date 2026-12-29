@@ -5,6 +5,8 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      // Telas baixas (celular deitado): o player põe os controles ao lado.
+      screens: { baixa: { raw: '(max-height: 500px)' } },
       colors: {
         creme: '#F4ECDB',        // fundo principal
         papel: '#FBF6EC',        // cards, inputs, superfícies elevadas

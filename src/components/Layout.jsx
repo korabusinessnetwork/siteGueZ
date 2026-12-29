@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { tituloDaRota } from '../constants/site.js'
+import { descricaoDaRota, tituloDaRota } from '../constants/site.js'
 import Header from './Header.jsx'
 import Footer from './Footer.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
@@ -10,6 +10,7 @@ export default function Layout() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     document.title = tituloDaRota(pathname)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', descricaoDaRota(pathname))
   }, [pathname])
 
   return (

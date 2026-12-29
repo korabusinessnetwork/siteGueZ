@@ -29,10 +29,10 @@ export default function ItemMidia({ item, primeiro, ultimo, ocupado, onMover, on
   return (
     <li className="bg-papel border border-linha rounded-md p-4">
       <div className="flex gap-4 items-center">
-        {item.tipo === 'video' ? (
+        {item.tipo === 'video' && !item.capa ? (
           <video src={`${item.url}#t=0.1`} preload="metadata" muted playsInline className={cls} />
         ) : (
-          <img src={item.url} alt="" loading="lazy" className={cls} />
+          <img src={item.capa ?? item.url} alt="" loading="lazy" className={cls} />
         )}
         <div className="flex-1 min-w-0">
           <h3 className="font-sans text-[15px] font-semibold break-words">{item.titulo}</h3>

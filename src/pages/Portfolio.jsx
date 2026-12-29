@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import CardPortfolio from '../components/CardPortfolio.jsx'
-import MidiaModal from '../components/MidiaModal.jsx'
+import Button from '../components/Button.jsx'
+import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
 import { filtrosComItens } from '../constants/portfolio.js'
 import { usePortfolio } from '../hooks/usePortfolio.js'
 
 export default function Portfolio() {
   const [filtro, setFiltro] = useState('todos')
-  const [midiaAtiva, setMidiaAtiva] = useState(null) // { kind, src, titulo } | null
   const itens = usePortfolio()
   const filtros = filtrosComItens(itens)
   const visiveis = filtro === 'todos' ? itens : itens.filter((i) => i.cat === filtro)
@@ -41,21 +40,12 @@ export default function Portfolio() {
         </div>
       )}
 
-      {/* GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 md:gap-4 lg:gap-5 mt-5">
-        {visiveis.map((item) => (
-          <CardPortfolio key={item.id} item={item} onAbrir={setMidiaAtiva} altura="h-[120px] md:h-[150px] lg:h-[170px]" titulo="h2" />
-        ))}
-      </div>
+      <GaleriaPortfolio itens={visiveis} titulo="h2" className="grid-cols-2 md:grid-cols-3 gap-3.5 md:gap-4 lg:gap-5 mt-5" />
 
-      {midiaAtiva && (
-        <MidiaModal
-          kind={midiaAtiva.kind}
-          src={midiaAtiva.src}
-          titulo={midiaAtiva.titulo}
-          onClose={() => setMidiaAtiva(null)}
-        />
-      )}
+      <div className="mt-10 md:mt-12">
+        <h2 className="font-display text-[21px] md:text-[26px] leading-snug mb-4">Quer contar a sua história também?</h2>
+        <Button to="/contato" size="lg">Quero um conteúdo assim</Button>
+      </div>
     </div>
   )
 }

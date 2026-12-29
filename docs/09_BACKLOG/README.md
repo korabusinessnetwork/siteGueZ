@@ -15,7 +15,8 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Header fixo + footer + WhatsApp flutuante.
 - [x] Responsivo mobile-first (build React + Vite + Tailwind com os tokens do design).
 - [x] Painel do portfólio ativado (ADR-007).
-- [ ] Meta/OG tags por página (base no index.html; título já é por rota; falta descrição e OG).
+- [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.
+      Com domínio próprio, trocar o endereço em `index.html`, `robots.txt` e `sitemap.xml`.
 - [x] Deploy no Cloudflare (ADR-006).
 
 > Build feito com **placeholders** de imagem/vídeo e formulário **sem provedor**

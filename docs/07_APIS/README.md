@@ -7,10 +7,11 @@
 | Rota | Acesso | Função |
 |------|--------|--------|
 | `GET /api/portfolio` | público | itens na ordem do painel |
-| `GET /midia/:id` | público | foto ou vídeo, com suporte a trechos |
+| `GET /midia/:id` e `/midia/:id-capa` | público | foto ou vídeo, com suporte a trechos |
 | `GET /api/admin/midias` | login | lista e espaço usado |
 | `POST /api/admin/midias?titulo&categoria&destaque` | login | envia o arquivo no corpo |
 | `PATCH` / `DELETE /api/admin/midias/:id` | login | edita / exclui |
+| `PUT /api/admin/midias/:id/capa` | login | grava a capa JPEG do vídeo |
 | `PUT /api/admin/ordem` | login | grava a ordem (`{ ids }`) |
 
 Erros voltam como `{ erro }`, com 400, 401, 403, 404, 409 ou 500.

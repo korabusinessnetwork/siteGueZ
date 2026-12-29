@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://guez.matheusbonato3561.workers.dev/sitemap.xml

@@ -39,7 +39,7 @@ Site estático em CDN tem superfície pequena. Riscos relevantes:
 ## Checklist por release
 - [ ] Nenhum secret hardcodado no código.
 - [ ] `.env` fora do versionamento; `.env.example` atualizado.
-- [ ] HTTPS ativo (Cloudflare) e headers básicos de segurança.
+- [x] HTTPS ativo (Cloudflare) e headers básicos de segurança (`public/_headers`).
 - [ ] Formulário: consentimento LGPD presente e funcional.
 - [ ] Política de Privacidade acessível e linkada no form e no footer.
 - [ ] Validação de inputs do formulário antes do envio.

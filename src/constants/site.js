@@ -22,6 +22,15 @@ export const NAV = [
 ]
 
 const TITULO_PADRAO = 'GueZ | Marketing e Social Media, Novo Hamburgo/RS'
+const DESCRICAO_PADRAO =
+  'Agência boutique de marketing e social media de Novo Hamburgo. Storytelling, redes sociais e cobertura de eventos em tempo real.'
+const DESCRICOES = {
+  '/servicos': 'Planos mensais de social media, cobertura de eventos em real time e trabalhos avulsos da GueZ, em Novo Hamburgo e Vale do Sinos.',
+  '/portfolio': 'Cases da GueZ em real time, social media, foto e vídeo.',
+  '/sobre': 'Conheça a Lucy e a Érica, a dupla por trás da GueZ, e como elas trabalham do briefing à entrega.',
+  '/contato': 'Fale com a GueZ sobre a sua marca ou o seu evento.',
+}
+
 const TITULOS = {
   '/': TITULO_PADRAO,
   '/servicos': 'Serviços | GueZ',
@@ -32,6 +41,10 @@ const TITULOS = {
   '/privacidade': 'Política de Privacidade | GueZ',
 }
 
+const semBarra = (pathname) => pathname.replace(/\/+$/, '') || '/'
+
+export const descricaoDaRota = (pathname) => DESCRICOES[semBarra(pathname)] || DESCRICAO_PADRAO
+
 // Título da aba por rota; aceita barra no final ('/sobre/').
 export const tituloDaRota = (pathname) =>
-  TITULOS[pathname.replace(/\/+$/, '') || '/'] || 'Página não encontrada | GueZ'
+  TITULOS[semBarra(pathname)] || 'Página não encontrada | GueZ'

@@ -10,6 +10,7 @@ export const TIPOS_ACEITOS = {
 export const CATEGORIAS = ['realtime', 'social', 'foto', 'video']
 export const MAX_TITULO = 80
 export const MAX_ARQUIVO = 95 * 1000 * 1000 // o Cloudflare grátis recusa acima de 100 MB
+export const MAX_CAPA = 600 * 1000
 export const MAX_TOTAL = 9 * 1000 * 1000 * 1000 // abaixo dos 10 GB grátis do R2
 
 // Devolve a mensagem de erro, ou null se os dados servem.

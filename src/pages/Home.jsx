@@ -4,8 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
 import Retrato from '../components/Retrato.jsx'
-import CardPortfolio from '../components/CardPortfolio.jsx'
-import MidiaModal from '../components/MidiaModal.jsx'
+import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
 import { DUPLA } from '../constants/dupla.js'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
 import { MAX_DESTAQUES } from '../constants/portfolio.js'
@@ -15,7 +14,6 @@ import { usePortfolio } from '../hooks/usePortfolio.js'
 const container = 'mx-auto max-w-6xl px-4 md:px-8 lg:px-8'
 
 export default function Home() {
-  const [midiaAtiva, setMidiaAtiva] = useState(null) // { kind, src, titulo } | null
   const [nome, setNome] = useState('')
   const [canal, setCanal] = useState('')
   const navigate = useNavigate()
@@ -73,6 +71,8 @@ export default function Home() {
         </div>
         <ImagePlaceholder
           label="Imagem de capa em breve"
+          marca
+          marcaClassName="h-24 xl:h-28"
           bordered={false}
           rounded="rounded-none"
           className="min-h-[520px]"
@@ -148,11 +148,7 @@ export default function Home() {
       {/* PORTFÓLIO DESTAQUE */}
       <section className={`${container} pb-10 md:pb-12 lg:pb-16`}>
         <h2 className="font-display text-[21px] md:text-[26px] lg:text-[30px] leading-snug mb-3 md:mb-5">Cases em destaque</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4 lg:gap-5">
-          {destaques.map((item) => (
-            <CardPortfolio key={item.id} item={item} onAbrir={setMidiaAtiva} altura="h-[120px] md:h-[140px] lg:h-[180px]" />
-          ))}
-        </div>
+        <GaleriaPortfolio itens={destaques} className="grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4 lg:gap-5" />
         <Link to="/portfolio" className="inline-flex items-center gap-2 min-h-11 mt-2 md:mt-4 text-sm md:text-[14.5px] font-semibold text-laranja-cta no-underline hover:underline">
           Ver portfólio completo <FaArrowRight size={12} aria-hidden="true" />
         </Link>
@@ -206,15 +202,6 @@ export default function Home() {
           </form>
         </div>
       </section>
-
-      {midiaAtiva && (
-        <MidiaModal
-          kind={midiaAtiva.kind}
-          src={midiaAtiva.src}
-          titulo={midiaAtiva.titulo}
-          onClose={() => setMidiaAtiva(null)}
-        />
-      )}
     </>
   )
 }

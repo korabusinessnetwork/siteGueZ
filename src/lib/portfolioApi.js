@@ -38,13 +38,17 @@ export const paraCard = (m) => ({
   tag: FILTROS.find((f) => f.id === m.categoria)?.label ?? '',
   isRealtime: m.categoria === 'realtime',
   destaque: m.destaque,
-  midia: { kind: m.tipo === 'video' ? 'file' : 'foto', src: m.url },
+  midia: { kind: m.tipo === 'video' ? 'file' : 'foto', src: m.url, capa: m.capa },
 })
 
 export const listarPortfolio = async () => (await chamar('/api/portfolio')).itens.map(paraCard)
 
 export const listarMidias = () => chamar('/api/admin/midias')
 export const editarMidia = (id, dados) => chamar(`/api/admin/midias/${id}`, { metodo: 'PATCH', dados })
+export async function enviarCapa(id, capa) {
+  const resp = await fetch(`/api/admin/midias/${id}/capa`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: capa })
+  return interpretar(resp.status, resp.headers.get('Content-Type'), await resp.text())
+}
 export const excluirMidia = (id) => chamar(`/api/admin/midias/${id}`, { metodo: 'DELETE' })
 export const ordenarMidias = (ids) => chamar('/api/admin/ordem', { metodo: 'PUT', dados: { ids } })
 

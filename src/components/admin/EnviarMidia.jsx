@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import Button from '../Button.jsx'
 import CamposMidia from './CamposMidia.jsx'
 import { TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../../constants/midia.js'
-import { enviarMidia } from '../../lib/portfolioApi.js'
+import { ehHevc, gerarCapa } from '../../lib/capaVideo.js'
+import { enviarCapa, enviarMidia } from '../../lib/portfolioApi.js'
 
 const VAZIO = { titulo: '', categoria: 'realtime', destaque: false }
 
@@ -20,7 +21,12 @@ export default function EnviarMidia({ onEnviado }) {
     if (problema) return
     setProgresso(0)
     try {
-      await enviarMidia({ arquivo, ...dados }, setProgresso)
+      const ehVideo = TIPOS_ACEITOS[arquivo.type] === 'video'
+      if (ehVideo && (await ehHevc(arquivo))) {
+        throw new Error('Este vídeo está em HEVC, que não abre em muitos celulares. Exporte em MP4 (H.264) e tente de novo.')
+      }
+      const { id } = await enviarMidia({ arquivo, ...dados }, setProgresso)
+      if (ehVideo) await gerarCapa(arquivo).then((capa) => enviarCapa(id, capa)).catch(() => {}) // sem capa, o site usa o próprio vídeo
       setDados(VAZIO)
       setArquivo(null)
       inputRef.current.value = ''

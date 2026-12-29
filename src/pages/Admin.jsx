@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import EnviarMidia from '../components/admin/EnviarMidia.jsx'
 import ItemMidia from '../components/admin/ItemMidia.jsx'
 import logoMarrom from '../assets/logo-marrom.png'
 import { tituloDaRota } from '../constants/site.js'
-import { editarMidia, excluirMidia, listarMidias, ordenarMidias } from '../lib/portfolioApi.js'
+import { gerarCapa } from '../lib/capaVideo.js'
+import { editarMidia, enviarCapa, excluirMidia, listarMidias, ordenarMidias } from '../lib/portfolioApi.js'
 
 const emGB = (bytes) => (bytes / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 
@@ -29,6 +30,18 @@ export default function Admin() {
     document.title = tituloDaRota('/admin')
     carregar()
   }, [carregar])
+
+  // Vídeos antigos ou cuja capa falhou: tenta gerar uma vez por visita.
+  const tentadas = useRef(new Set())
+  useEffect(() => {
+    const semCapa = painel?.itens.find((i) => i.tipo === 'video' && !i.capa && !tentadas.current.has(i.id))
+    if (!semCapa) return
+    tentadas.current.add(semCapa.id)
+    gerarCapa(semCapa.url)
+      .then((capa) => enviarCapa(semCapa.id, capa))
+      .catch(() => {})
+      .finally(carregar)
+  }, [painel, carregar])
 
   // Roda a ação, avisa o resultado e recarrega a lista do servidor.
   const executar = async (acao, texto) => {
