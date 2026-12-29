@@ -1,10 +1,6 @@
 import Button from '../components/Button.jsx'
-import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
-
-const DUPLA = [
-  { nome: 'Lucy Freitas', papel: 'Storymaker', inicial: 'L' },
-  { nome: 'Érica Schmidt', papel: 'Marketing & fotografia', inicial: 'É' },
-]
+import Retrato from '../components/Retrato.jsx'
+import { DUPLA } from '../constants/dupla.js'
 
 const PROCESSO = [
   { t: 'Conversa e briefing', d: 'A gente escuta sua marca, seu momento e o que você quer contar.' },
@@ -29,7 +25,7 @@ export default function Sobre() {
       <div className="grid grid-cols-2 gap-6 md:gap-10 mt-10 max-w-md">
         {DUPLA.map((p) => (
           <div key={p.nome} className="text-center">
-            <ImagePlaceholder label={`Foto de ${p.nome} em breve`} inicial={p.inicial} circle className="w-28 h-28 md:w-36 md:h-36 mx-auto" />
+            <Retrato pessoa={p} className="w-28 h-28 md:w-36 md:h-36 mx-auto" />
             <div className="text-[15px] font-semibold mt-3">{p.nome}</div>
             <div className="text-[13px] text-marrom-label">{p.papel}</div>
           </div>

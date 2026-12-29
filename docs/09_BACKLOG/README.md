@@ -42,7 +42,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] **Logo** — wordmark "GueZ." com asas recebido (`src/logo.png`, PNG transparente).
       Variantes geradas em `src/assets/`: `logo-marrom.png` (header, fundo claro) e
       `logo-creme.png` (rodapé, fundo escuro). *Nice-to-have:* versão SVG p/ nitidez em telas grandes.
-- [ ] **Fotos/vídeos reais** — reel do hero, retratos de Lucy e Érica, fotos e
+- [ ] **Fotos/vídeos reais** — reel do hero, retrato da Érica (o da Lucy já entrou), fotos e
       vídeos dos 4 cases e dos avulsos (pelo painel). (Hoje: placeholders.)
 - [ ] **Preços dos planos** Light/Basic/Plus (ou manter "Investimento sob consulta").
 - [x] **Número de WhatsApp** real em `src/constants/site.js`.

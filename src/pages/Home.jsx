@@ -3,8 +3,10 @@ import { FaArrowRight } from 'react-icons/fa6'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
+import Retrato from '../components/Retrato.jsx'
 import CardPortfolio from '../components/CardPortfolio.jsx'
 import MidiaModal from '../components/MidiaModal.jsx'
+import { DUPLA } from '../constants/dupla.js'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
 import { MAX_DESTAQUES } from '../constants/portfolio.js'
 import { DEPOIMENTOS } from '../constants/depoimentos.js'
@@ -89,17 +91,9 @@ export default function Home() {
           </p>
         </div>
         <div className="flex gap-4 md:gap-5 lg:gap-6 mt-2 md:mt-0">
-          {[
-            { nome: 'Lucy Freitas', papel: 'Storymaker', inicial: 'L' },
-            { nome: 'Érica Schmidt', papel: 'Marketing & fotografia', inicial: 'É' },
-          ].map((p) => (
+          {DUPLA.map((p) => (
             <div key={p.nome} className="text-center flex-1">
-              <ImagePlaceholder
-                label={`Foto de ${p.nome} em breve`}
-                inicial={p.inicial}
-                circle
-                className="w-[76px] h-[76px] md:w-[100px] md:h-[100px] lg:w-[140px] lg:h-[140px] mx-auto"
-              />
+              <Retrato pessoa={p} className="w-[76px] h-[76px] md:w-[100px] md:h-[100px] lg:w-[140px] lg:h-[140px] mx-auto" />
               <div className="text-[13px] md:text-[14px] lg:text-[15px] font-semibold mt-2 md:mt-3">{p.nome}</div>
               <div className="text-[13px] text-marrom-label">{p.papel}</div>
             </div>
