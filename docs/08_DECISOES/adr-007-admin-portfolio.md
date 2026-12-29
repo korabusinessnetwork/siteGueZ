@@ -31,6 +31,15 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Cada vídeo ganha uma capa JPEG, gerada no navegador de quem envia (`<id>-capa` no R2).
   Vídeo sem capa ganha uma quando o painel é aberto.
 
+## Organização (2026-12-29)
+- **Página inicial:** 4 espaços fixos, coluna `vaga` (1 a 4). Espaço sem mídia mostra o
+  case de `CASES_DESTAQUE`. Colocar algo em um espaço ocupado troca os dois de lugar, ou
+  manda quem estava para Avulsos; nada some nem é apagado.
+- **Avulsos:** `vaga` vazia; aparecem só no portfólio completo.
+- A foto é reduzida no navegador (até 2000 px, WebP) antes de subir.
+- `destaque` ficou na tabela sem uso, para a troca de versão não derrubar o site.
+- Publicar esta versão: aplicar a migration 0003 **antes** do deploy.
+
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.
 - Enquanto não houver mídia no painel, o site mostra os itens de `src/constants/portfolio.js`.

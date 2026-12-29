@@ -1,5 +1,5 @@
 import { autenticar } from './auth.js'
-import { MAX_CAPA, MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../src/constants/midia.js'
+import { MAX_CAPA, MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDosDados, lerVaga } from '../src/constants/midia.js'
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const ROTA_MIDIA = new RegExp(`^/midia/(${UUID}(?:-capa)?)$`)
@@ -14,7 +14,7 @@ const paraSite = (m) => ({
   titulo: m.titulo,
   categoria: m.categoria,
   tipo: m.tipo,
-  destaque: Boolean(m.destaque),
+  vaga: m.vaga,
   url: `/midia/${m.id}`,
   capa: m.capa ? `/midia/${m.id}-capa` : null,
 })
@@ -31,7 +31,7 @@ export default {
       const midia = pathname.match(ROTA_MIDIA)
       if (midia && (method === 'GET' || method === 'HEAD')) return await servirMidia(request, env, midia[1])
       if (pathname === '/api/portfolio' && method === 'GET') {
-        return json({ itens: (await listar(env)).map(paraSite) }, 200, 'public, max-age=60')
+        return json({ itens: (await listar(env)).map(paraSite) }, 200)
       }
       if (pathname.startsWith('/api/admin/')) {
         if (!(await autenticar(request, env))) return erro('Entre com o e-mail da GueZ.', 401)
@@ -83,6 +83,7 @@ async function enviar(request, env, url) {
   const dados = {
     titulo: url.searchParams.get('titulo') ?? '',
     categoria: url.searchParams.get('categoria') ?? '',
+    vaga: lerVaga(url.searchParams.get('vaga')),
   }
   const type = request.headers.get('Content-Type') ?? ''
   const size = Number(request.headers.get('Content-Length'))
@@ -95,12 +96,14 @@ async function enviar(request, env, url) {
   const id = crypto.randomUUID()
   const salvo = await env.MIDIAS.put(id, request.body, { httpMetadata: { contentType: type } })
   try {
-    await env.DB.prepare(
-      `INSERT INTO midias (id, titulo, categoria, tipo, tamanho, destaque, ordem)
-       VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MIN(ordem), 0) - 1 FROM midias))`,
-    )
-      .bind(id, dados.titulo.trim(), dados.categoria, TIPOS_ACEITOS[type], salvo.size, url.searchParams.get('destaque') === '1' ? 1 : 0)
-      .run()
+    // Quem ocupava o espaço vai para Avulsos: nada se perde.
+    await env.DB.batch([
+      env.DB.prepare('UPDATE midias SET vaga = NULL WHERE vaga = ?').bind(dados.vaga),
+      env.DB.prepare(
+        `INSERT INTO midias (id, titulo, categoria, tipo, tamanho, vaga, ordem)
+         VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MIN(ordem), 0) - 1 FROM midias))`,
+      ).bind(id, dados.titulo.trim(), dados.categoria, TIPOS_ACEITOS[type], salvo.size, dados.vaga),
+    ])
   } catch (e) {
     await env.MIDIAS.delete(id) // não deixa arquivo solto ocupando espaço
     throw e
@@ -123,13 +126,31 @@ async function guardarCapa(request, env, id) {
 const lerJson = (request) => request.json().catch(() => null)
 
 async function editar(request, env, id) {
-  const dados = await lerJson(request)
-  const problema = dados ? erroDosDados(dados) : 'Dados inválidos.'
+  const corpo = await lerJson(request)
+  if (!corpo) return erro('Dados inválidos.', 400)
+  const dados = { titulo: corpo.titulo, categoria: corpo.categoria, vaga: lerVaga(corpo.vaga) }
+  const problema = erroDosDados(dados)
   if (problema) return erro(problema, 400)
-  const { meta } = await env.DB.prepare('UPDATE midias SET titulo = ?, categoria = ?, destaque = ? WHERE id = ?')
-    .bind(dados.titulo.trim(), dados.categoria, dados.destaque ? 1 : 0, id)
-    .run()
-  return meta.changes ? json({ ok: true }) : erro('Esse item não existe mais.', 404)
+
+  const item = await env.DB.prepare('SELECT vaga FROM midias WHERE id = ?').bind(id).first()
+  if (!item) return erro('Esse item não existe mais.', 404)
+
+  const ocupante =
+    dados.vaga && dados.vaga !== item.vaga
+      ? await env.DB.prepare('SELECT id FROM midias WHERE vaga = ?').bind(dados.vaga).first()
+      : null
+  const passos = [
+    env.DB.prepare('UPDATE midias SET titulo = ?, categoria = ?, vaga = ? WHERE id = ?').bind(
+      dados.titulo.trim(), dados.categoria, dados.vaga, id,
+    ),
+  ]
+  if (ocupante) {
+    // Os dois trocam de lugar; se este era avulso, o outro vira avulso.
+    passos.unshift(env.DB.prepare('UPDATE midias SET vaga = NULL WHERE id = ?').bind(ocupante.id))
+    passos.push(env.DB.prepare('UPDATE midias SET vaga = ? WHERE id = ?').bind(item.vaga, ocupante.id))
+  }
+  await env.DB.batch(passos)
+  return json({ ok: true })
 }
 
 async function ordenar(request, env) {

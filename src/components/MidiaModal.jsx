@@ -12,7 +12,7 @@ const icone =
 
 // Player de foto e vídeo, dentro do site. O <dialog> nativo prende o foco, fecha
 // no Esc e devolve o foco ao card. Setas do teclado e deslizar trocam de item.
-export default function MidiaModal({ item, posicao, total, onAnterior, onProximo, onClose }) {
+export default function MidiaModal({ item, posicao, total, onAnterior, onProximo, onClose, previa = false }) {
   const dialogRef = useRef(null)
   const toque = useRef(null)
 
@@ -52,6 +52,7 @@ export default function MidiaModal({ item, posicao, total, onAnterior, onProximo
       ref={dialogRef}
       onCancel={(e) => {
         e.preventDefault()
+        e.stopPropagation() // o painel abre o player dentro de outro dialog
         onClose()
       }}
       onKeyDown={onKeyDown}
@@ -81,14 +82,16 @@ export default function MidiaModal({ item, posicao, total, onAnterior, onProximo
               <FaChevronLeft size={16} aria-hidden="true" />
             </button>
           )}
-          <Button
-            to="/contato"
-            state={{ mensagem: `Vi "${item.titulo}" no portfólio e quero um conteúdo assim.` }}
-            variant="gold"
-            className="baixa:hidden"
-          >
-            Quero um conteúdo assim
-          </Button>
+          {!previa && (
+            <Button
+              to="/contato"
+              state={{ mensagem: `Vi "${item.titulo}" no portfólio e quero um conteúdo assim.` }}
+              variant="gold"
+              className="baixa:hidden"
+            >
+              Quero um conteúdo assim
+            </Button>
+          )}
           {total > 1 && (
             <button type="button" onClick={onProximo ?? undefined} disabled={!onProximo} aria-label="Próximo" className={icone}>
               <FaChevronRight size={16} aria-hidden="true" />

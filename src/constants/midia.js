@@ -13,11 +13,21 @@ export const MAX_ARQUIVO = 95 * 1000 * 1000 // o Cloudflare grátis recusa acima
 export const MAX_CAPA = 600 * 1000
 export const MAX_TOTAL = 9 * 1000 * 1000 * 1000 // abaixo dos 10 GB grátis do R2
 
+export const TOTAL_VAGAS = 4 // espaços da página inicial
+
+// Espaço da página inicial: 1 a 4, null para avulso, undefined se inválido.
+export function lerVaga(valor) {
+  if (valor === null || valor === undefined || valor === '') return null
+  const n = Number(valor)
+  return Number.isInteger(n) && n >= 1 && n <= TOTAL_VAGAS ? n : undefined
+}
+
 // Devolve a mensagem de erro, ou null se os dados servem.
-export function erroDosDados({ titulo, categoria }) {
+export function erroDosDados({ titulo, categoria, vaga }) {
   if (typeof titulo !== 'string' || !titulo.trim()) return 'Informe um título.'
   if (titulo.trim().length > MAX_TITULO) return `Use um título de até ${MAX_TITULO} caracteres.`
   if (!CATEGORIAS.includes(categoria)) return 'Escolha uma categoria.'
+  if (vaga === undefined) return 'Escolha onde ele aparece.'
   return null
 }
 

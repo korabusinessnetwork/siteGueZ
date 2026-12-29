@@ -37,7 +37,7 @@ export const paraCard = (m) => ({
   cat: m.categoria,
   tag: FILTROS.find((f) => f.id === m.categoria)?.label ?? '',
   isRealtime: m.categoria === 'realtime',
-  destaque: m.destaque,
+  vaga: m.vaga,
   midia: { kind: m.tipo === 'video' ? 'file' : 'foto', src: m.url, capa: m.capa },
 })
 
@@ -53,8 +53,8 @@ export const excluirMidia = (id) => chamar(`/api/admin/midias/${id}`, { metodo: 
 export const ordenarMidias = (ids) => chamar('/api/admin/ordem', { metodo: 'PUT', dados: { ids } })
 
 // XMLHttpRequest porque o fetch não informa o progresso do envio.
-export function enviarMidia({ arquivo, titulo, categoria, destaque }, aoProgredir) {
-  const params = new URLSearchParams({ titulo, categoria, destaque: destaque ? '1' : '0' })
+export function enviarMidia({ arquivo, titulo, categoria, vaga }, aoProgredir) {
+  const params = new URLSearchParams({ titulo, categoria, vaga: vaga ?? '' })
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `/api/admin/midias?${params}`)

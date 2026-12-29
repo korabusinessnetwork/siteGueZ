@@ -7,7 +7,6 @@ import Retrato from '../components/Retrato.jsx'
 import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
 import { DUPLA } from '../constants/dupla.js'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
-import { MAX_DESTAQUES } from '../constants/portfolio.js'
 import { DEPOIMENTOS } from '../constants/depoimentos.js'
 import { usePortfolio } from '../hooks/usePortfolio.js'
 
@@ -17,7 +16,7 @@ export default function Home() {
   const [nome, setNome] = useState('')
   const [canal, setCanal] = useState('')
   const navigate = useNavigate()
-  const destaques = usePortfolio().filter((i) => i.destaque).slice(0, MAX_DESTAQUES)
+  const destaques = usePortfolio().filter((i) => i.vaga)
 
   // Leva o que já foi digitado para /contato pelo estado da rota (nunca pela URL).
   const continuarContato = (e) => {

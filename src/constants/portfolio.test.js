@@ -1,31 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { filtrosComItens, montarPortfolio } from './portfolio.js'
+import { CASES_DESTAQUE, cardsDaHome, filtrosComItens, montarPortfolio, montarVagas } from './portfolio.js'
 
-const item = (titulo, destaque, cat = 'foto') => ({ id: titulo, titulo, destaque, cat })
+const item = (titulo, vaga = null, cat = 'foto') => ({ id: titulo, titulo, vaga, cat })
 const titulos = (itens) => itens.map((i) => i.titulo)
-const CASES = ['Beca Malheiros', 'Bynice Modas', 'Escola Fernanda Carvalho', 'Abitar Home']
 
-describe('montarPortfolio', () => {
-  it('sem painel, mostra os 4 cases', () => {
-    expect(titulos(montarPortfolio([]))).toEqual(CASES)
+describe('página inicial', () => {
+  it('sem mídia, mostra os 4 cases', () => {
+    expect(titulos(cardsDaHome([]))).toEqual(CASES_DESTAQUE)
   })
-  it('avulso entra depois dos cases e não é destaque', () => {
-    const r = montarPortfolio([item('Avulso 1', false)])
-    expect(titulos(r)).toEqual([...CASES, 'Avulso 1'])
-    expect(r.at(-1).destaque).toBe(false)
+  it('cada mídia fica no seu espaço, qualquer que seja o nome', () => {
+    expect(titulos(cardsDaHome([item('Bynice', 2)]))).toEqual(['Beca Malheiros', 'Bynice', 'Escola Fernanda Carvalho', 'Abitar Home'])
   })
-  it('mídia com o nome do case substitui o cartão sem foto', () => {
-    expect(titulos(montarPortfolio([item('bynice modas ', true)]))).toEqual([
-      'bynice modas ', 'Beca Malheiros', 'Escola Fernanda Carvalho', 'Abitar Home',
-    ])
+  it('case levado para outro espaço não aparece duas vezes', () => {
+    expect(titulos(cardsDaHome([item('Beca Malheiros', 2)]))).toEqual(['Bynice Modas', 'Beca Malheiros', 'Escola Fernanda Carvalho', 'Abitar Home'])
   })
-  it('com 4 destaques no painel, não sobra cartão sem foto', () => {
-    const quatro = ['A', 'B', 'C', 'D'].map((t) => item(t, true))
-    expect(montarPortfolio(quatro)).toHaveLength(4)
+  it('são sempre 4 espaços', () => {
+    expect(montarVagas([1, 2, 3, 4].map((v) => item(`Case ${v}`, v))).every((v) => v.item)).toBe(true)
+    expect(cardsDaHome([item('A'), item('B', 1)])).toHaveLength(4)
   })
 })
 
+it('no portfólio completo, avulsos vêm depois', () => {
+  expect(titulos(montarPortfolio([item('Avulso'), item('X', 1)]))).toEqual(['X', 'Bynice Modas', 'Escola Fernanda Carvalho', 'Abitar Home', 'Avulso'])
+})
+
 it('só mostra filtros quando há o que filtrar', () => {
-  expect(filtrosComItens([item('A', true)])).toEqual([])
-  expect(filtrosComItens([item('A', true), item('B', true, 'video')]).map((f) => f.id)).toEqual(['todos', 'foto', 'video'])
+  expect(filtrosComItens([item('A')])).toEqual([])
+  expect(filtrosComItens([item('A'), item('B', null, 'video')]).map((f) => f.id)).toEqual(['todos', 'foto', 'video'])
 })
