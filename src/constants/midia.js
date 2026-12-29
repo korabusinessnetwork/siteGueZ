@@ -16,7 +16,8 @@ export const MAX_TOTAL = 9 * 1000 * 1000 * 1000 // abaixo dos 10 GB grátis do R
 export const PESSOAS = ['lucy', 'erica'] // fotos da dupla
 export const MAX_RETRATO = 600 * 1000
 
-export const TIPOS_TOPO = ['video/mp4', 'video/quicktime']
+// Para o seletor de arquivos. O iPhone grava em MOV, e alguns aparelhos só dão a extensão.
+export const ESCOLHA_VIDEO = ['video/mp4', 'video/quicktime', '.mp4', '.mov', '.m4v']
 export const MAX_TOPO = 100 * 1024 * 1024 // o máximo por envio no Cloudflare grátis, medido em 2026-12-29
 export const TOPO_PESADO = 30 * 1000 * 1000 // daqui para cima o painel avisa que demora no 4G
 
@@ -43,6 +44,10 @@ export function erroDosDados({ titulo, categoria, vaga }) {
   if (vaga === undefined) return 'Escolha onde ele aparece.'
   return null
 }
+
+// Pelo tipo ou, quando o aparelho não informa, pela extensão.
+export const pareceVideo = ({ type, name = '' }) =>
+  type ? type.startsWith('video/') : /\.(mp4|mov|m4v|webm)$/i.test(name)
 
 export function erroDoArquivo({ type, size }) {
   if (!Object.hasOwn(TIPOS_ACEITOS, type)) return 'Formato não aceito. Use JPG, PNG, WebP, AVIF, MP4 ou WebM.'

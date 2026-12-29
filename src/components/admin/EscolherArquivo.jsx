@@ -1,5 +1,5 @@
 import { FaPlus } from 'react-icons/fa6'
-import { TIPOS_ACEITOS } from '../../constants/midia.js'
+import { ESCOLHA_VIDEO, TIPOS_ACEITOS } from '../../constants/midia.js'
 
 // Botão de arquivo com texto próprio (o do navegador muda de idioma e de cara).
 export default function EscolherArquivo({ onEscolher, ocupado, trocar = false, erro, inputRef }) {
@@ -13,7 +13,7 @@ export default function EscolherArquivo({ onEscolher, ocupado, trocar = false, e
         <input
           ref={inputRef}
           type="file"
-          accept={Object.keys(TIPOS_ACEITOS).join(',')}
+          accept={[...Object.keys(TIPOS_ACEITOS), ...ESCOLHA_VIDEO].join(',')}
           disabled={ocupado}
           onChange={(e) => {
             const [arquivo] = e.target.files
@@ -28,7 +28,7 @@ export default function EscolherArquivo({ onEscolher, ocupado, trocar = false, e
         {ocupado ? 'Preparando…' : trocar ? 'Escolher outro arquivo' : 'Escolher foto ou vídeo'}
       </label>
       <p id="arquivo-ajuda" className={erro ? 'text-[13px] text-laranja-cta mt-1.5' : 'text-[13px] text-marrom-label mt-1.5'}>
-        {erro || (trocar ? '' : 'Foto em JPG, PNG, WebP ou AVIF. Vídeo em MP4 ou WebM, até 95 MB.')}
+        {erro || (trocar ? '' : 'Foto em JPG, PNG, WebP ou AVIF. Vídeo em MP4, MOV ou WebM, até 95 MB.')}
       </p>
     </div>
   )

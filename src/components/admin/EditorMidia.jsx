@@ -5,11 +5,17 @@ import MidiaModal from '../MidiaModal.jsx'
 import CamposMidia from './CamposMidia.jsx'
 import EscolherArquivo from './EscolherArquivo.jsx'
 import Janela from './Janela.jsx'
-import { TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../../constants/midia.js'
+import { TIPOS_ACEITOS, erroDoArquivo, erroDosDados, pareceVideo } from '../../constants/midia.js'
 import { useAvisoAoSair } from '../../hooks/useAvisoAoSair.js'
-import { ehHevc, gerarCapa } from '../../lib/capaVideo.js'
+import { VideoNaoAbre, conferirVideo, gerarCapa } from '../../lib/capaVideo.js'
 import { emTamanho, reduzirFoto } from '../../lib/prepararFoto.js'
 import { editarMidia, enviarCapa, enviarMidia, excluirMidia, paraCard } from '../../lib/portfolioApi.js'
+
+// Sem capa o vídeo ainda serve, e o painel tenta de novo depois. Sem abrir, não.
+const semCapa = (e) => {
+  if (e instanceof VideoNaoAbre) throw e
+  return null
+}
 
 // Janela única do painel: adiciona (sem `item`) ou edita, sempre com a prévia do
 // cartão como o visitante vai ver. Só publica no botão.
@@ -47,14 +53,12 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
     setErros({})
     setPreparando(true)
     try {
-      const ehVideo = TIPOS_ACEITOS[original.type] === 'video'
-      const tipoErrado = erroDoArquivo({ type: original.type, size: ehVideo ? original.size : 1 })
-      if (tipoErrado) throw new Error(tipoErrado)
-      if (ehVideo && (await ehHevc(original))) {
-        throw new Error('Este vídeo está em HEVC, que não abre em muitos celulares. Exporte em MP4 (H.264) e escolha de novo.')
-      }
-      const arquivo = ehVideo ? original : await reduzirFoto(original)
-      const capa = ehVideo ? await gerarCapa(original).catch(() => null) : null
+      const ehVideo = pareceVideo(original)
+      const pronto = ehVideo ? await conferirVideo(original) : original
+      const problema = erroDoArquivo({ type: pronto.type, size: ehVideo ? pronto.size : 1 })
+      if (problema) throw new Error(problema)
+      const arquivo = ehVideo ? pronto : await reduzirFoto(original)
+      const capa = ehVideo ? await gerarCapa(arquivo).catch(semCapa) : null
       setMidia({ arquivo, original, capa, url: URL.createObjectURL(arquivo), capaUrl: capa && URL.createObjectURL(capa) })
     } catch (e) {
       setErros({ arquivo: e.message })

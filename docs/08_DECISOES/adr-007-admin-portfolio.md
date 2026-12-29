@@ -56,6 +56,12 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Sem vídeo enviado, ou se ele não abrir, vale o do código (`src/constants/topo.js`).
   Trocar ou voltar ao original apaga do R2 só o vídeo de topo anterior.
 
+## Conferência de vídeo (2026-12-29)
+- O painel lê a estrutura do MP4 ou MOV (`src/lib/mp4.js`) e decide pelo codec da faixa
+  de vídeo, não pela extensão nem pelo tipo informado. Só H.264 é aceito; WebM, só no
+  portfólio. Antes procurava letras soltas nas pontas do arquivo e recusava MP4 bom.
+- MOV com H.264 vale nas duas áreas e é enviado como MP4.
+
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.
 - Enquanto não houver mídia no painel, o site mostra os itens de `src/constants/portfolio.js`.

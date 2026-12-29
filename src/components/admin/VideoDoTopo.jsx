@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Button from '../Button.jsx'
 import BotaoArquivo from './BotaoArquivo.jsx'
 import TrocarVideoTopo from './TrocarVideoTopo.jsx'
-import { TIPOS_TOPO } from '../../constants/midia.js'
+import { ESCOLHA_VIDEO } from '../../constants/midia.js'
 import { fonteDoTopo } from '../../constants/topo.js'
 import { prepararVideoTopo } from '../../lib/capaVideo.js'
 import { tirarTopo } from '../../lib/portfolioApi.js'
@@ -63,7 +63,7 @@ export default function VideoDoTopo({ topo, onPronto }) {
             </>
           ) : (
             <>
-              <BotaoArquivo tipos={[...TIPOS_TOPO, '.mov']} ocupado={preparando} onEscolher={escolher} aria-describedby="topo-ajuda">
+              <BotaoArquivo tipos={ESCOLHA_VIDEO} ocupado={preparando} onEscolher={escolher} aria-describedby="topo-ajuda">
                 {preparando ? 'Conferindo…' : 'Trocar vídeo'}
               </BotaoArquivo>
               {topo && (
