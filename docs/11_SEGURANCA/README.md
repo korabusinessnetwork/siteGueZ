@@ -32,6 +32,13 @@ Site estático em CDN tem superfície pequena. Riscos relevantes:
 - **Direito de exclusão:** canal para o titular pedir remoção (e-mail de contato).
 - **Sem dado sensível** e **sem dado de menores**.
 - Política de Privacidade publicada em `/privacidade`.
+- **Base da política (conferido em 2026-12-29):** site público sem cookies, sem
+  localStorage e sem analytics; hosts externos só `fonts.googleapis.com` e
+  `fonts.gstatic.com`; formulário no Web3Forms, que guarda o envio por 1.095 dias por
+  padrão (ajustável no painel deles, mínimo 7) com IP, navegador, horário e origem
+  (docs.web3forms.com, FAQ). Mudou algum desses pontos, atualizar a página.
+- **Falta a GueZ informar:** razão social e CNPJ (se houver), responsável pelos dados e
+  por quanto tempo guarda os contatos.
 
 ## Multi-tenant / RLS
 - **N/A** — single-tenant, sem banco de dados (ver ADR-002 e ADR-003).
