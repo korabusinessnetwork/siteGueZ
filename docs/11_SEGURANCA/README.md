@@ -37,8 +37,9 @@ Site estático em CDN tem superfície pequena. Riscos relevantes:
   `fonts.gstatic.com`; formulário no Web3Forms, que guarda o envio por 1.095 dias por
   padrão (ajustável no painel deles, mínimo 7) com IP, navegador, horário e origem
   (docs.web3forms.com, FAQ). Mudou algum desses pontos, atualizar a página.
-- **Falta a GueZ informar:** razão social e CNPJ (se houver), responsável pelos dados e
-  por quanto tempo guarda os contatos.
+- **Decidido (2026-12-29):** responsável, Lucy Freitas Silva; sem CNPJ; contatos
+  guardados por até 3 anos ou até o pedido de exclusão. A equipe apaga do e-mail o que
+  passar do prazo e, a pedido, do e-mail e do Web3Forms.
 
 ## Multi-tenant / RLS
 - **N/A** — single-tenant, sem banco de dados (ver ADR-002 e ADR-003).

@@ -18,8 +18,8 @@ export default function Privacidade() {
 
         <Secao titulo="Quem cuida dos seus dados">
           <p>
-            A GueZ, agência de marketing e social media de Novo Hamburgo, no Rio Grande do Sul. Para qualquer assunto
-            sobre os seus dados, escreva para {email}.
+            A GueZ, agência de marketing e social media de Novo Hamburgo, no Rio Grande do Sul. A responsável pelos dados é
+            Lucy Freitas Silva. Para qualquer assunto sobre os seus dados, escreva para {email}.
           </p>
         </Secao>
 
@@ -62,6 +62,7 @@ export default function Privacidade() {
             Esses serviços podem tratar dados fora do Brasil. O Web3Forms informa que é uma empresa da Índia e que usa
             servidores nos Estados Unidos.
           </p>
+          <p>Guardamos a sua mensagem por até 3 anos, ou até você pedir a exclusão, o que vier primeiro.</p>
         </Secao>
 
         <Secao titulo="O que acontece quando você só visita o site">
