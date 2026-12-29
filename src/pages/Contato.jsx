@@ -16,6 +16,7 @@ const FORM_VAZIO = {
   tipo: TIPOS[0],
   mensagem: '',
   consentimento: false,
+  botcheck: false,
 }
 
 export default function Contato() {
@@ -123,6 +124,9 @@ export default function Contato() {
               />
             )}
           </Field>
+
+          {/* Isca para robôs: pessoas não veem nem preenchem. */}
+          <input type="checkbox" name="botcheck" checked={form.botcheck} onChange={set('botcheck')} className="hidden" tabIndex={-1} aria-hidden="true" />
 
           <div>
             <label className="flex gap-3 items-start py-1 text-[13px] text-marrom-2 leading-snug">

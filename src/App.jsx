@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
@@ -8,9 +9,13 @@ import Contato from './pages/Contato.jsx'
 import Privacidade from './pages/Privacidade.jsx'
 import NaoEncontrada from './pages/NaoEncontrada.jsx'
 
+// Só baixa o painel quem abre /admin.
+const Admin = lazy(() => import('./pages/Admin.jsx'))
+
 export default function App() {
   return (
     <Routes>
+      <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/servicos" element={<Servicos />} />

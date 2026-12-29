@@ -5,7 +5,7 @@ import logoCreme from '../assets/logo-creme.png'
 export default function Footer() {
   return (
     <footer className="bg-marrom text-creme-sobre-escuro">
-      <div className="mx-auto max-w-6xl px-4 md:px-8 py-10 md:py-12 flex flex-col md:flex-row md:justify-between gap-8">
+      <div className="mx-auto max-w-6xl px-4 md:px-8 pt-10 md:pt-12 pb-24 xl:pb-12 flex flex-col md:flex-row md:justify-between gap-8">
         <div className="max-w-sm">
           <img src={logoCreme} alt="GueZ" className="h-10 w-auto mb-3" />
           <p className="text-[13.5px] leading-relaxed text-creme-rodape">{SITE.tagline}</p>

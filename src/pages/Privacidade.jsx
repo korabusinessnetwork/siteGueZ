@@ -20,7 +20,8 @@ export default function Privacidade() {
 
         <Section titulo="Para que usamos">
           Exclusivamente para responder ao seu contato e conversar sobre um possível trabalho. Não
-          vendemos, alugamos nem compartilhamos seus dados com terceiros para fins de marketing.
+          vendemos, alugamos nem compartilhamos seus dados com terceiros para fins de marketing. O envio passa pelo
+          Web3Forms, serviço que encaminha a sua mensagem para o nosso e-mail.
         </Section>
 
         <Section titulo="Consentimento">

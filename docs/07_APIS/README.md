@@ -1,12 +1,24 @@
 # 07 — APIS · GueZ
 
-> **N/A para a v1 — o site não expõe API própria** (sem backend; ver ADR-003).
-> O único contrato externo é o **envio do formulário de contato** a um provedor.
+> API própria só para o portfólio (`worker/`, ADR-007), além do **envio do
+> formulário de contato** a um provedor externo (ADR-003).
+
+## API do portfólio
+| Rota | Acesso | Função |
+|------|--------|--------|
+| `GET /api/portfolio` | público | itens na ordem do painel |
+| `GET /midia/:id` | público | foto ou vídeo, com suporte a trechos |
+| `GET /api/admin/midias` | login | lista e espaço usado |
+| `POST /api/admin/midias?titulo&categoria&destaque` | login | envia o arquivo no corpo |
+| `PATCH` / `DELETE /api/admin/midias/:id` | login | edita / exclui |
+| `PUT /api/admin/ordem` | login | grava a ordem (`{ ids }`) |
+
+Erros voltam como `{ erro }`, com 400, 401, 403, 404, 409 ou 500.
 
 ## Contrato externo: envio de contato
 - **Consumido por:** `src/lib/enviarContato` (camada de serviço; nunca chamado
   direto do componente).
-- **Provedor:** a definir (Formspree / Web3Forms / Netlify Forms).
+- **Provedor:** Web3Forms, com `VITE_WEB3FORMS_KEY` criada no e-mail da GueZ.
 - **Requisição (lógica):** `POST` com `{ nome, email, telefone, tipo, data,
   mensagem, consentimento: true }`.
 - **Resposta esperada:** sucesso (2xx) → mostra confirmação; erro → banner +

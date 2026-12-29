@@ -1,7 +1,8 @@
 # 04 — MODELAGEM · GueZ
 
-> **N/A para a v1 — não há banco de dados** (site estático, single-tenant, sem
-> backend; ver ADR-002 e ADR-003). Este documento fica como "modelo de conteúdo".
+> Só o **portfólio** tem banco (ADR-007): tabela `midias` no D1, em
+> `worker/migrations/`, e arquivos no R2 com o mesmo `id`. O resto do conteúdo
+> continua em `src/constants/`.
 
 ## Modelo de conteúdo (dados que o site exibe)
 Na v1 estes dados vivem como constantes em `src/constants/` (sem CMS/DB). Formato

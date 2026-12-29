@@ -28,6 +28,7 @@ const TITULOS = {
   '/portfolio': 'Portfólio | GueZ',
   '/sobre': 'Sobre | GueZ',
   '/contato': 'Contato | GueZ',
+  '/admin': 'Painel | GueZ',
   '/privacidade': 'Política de Privacidade | GueZ',
 }
 

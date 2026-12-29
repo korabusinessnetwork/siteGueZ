@@ -1,7 +1,7 @@
 # 11 — SEGURANÇA · GueZ
 
-> Plano de segurança do site. Escopo enxuto: site estático + um formulário de
-> contato. Sem banco, sem login, sem dado financeiro.
+> Plano de segurança do site: páginas estáticas, um formulário de contato e o
+> painel do portfólio (ADR-007). Sem dado financeiro.
 
 ## Modelo de ameaças (proporcional ao risco)
 Site estático em CDN tem superfície pequena. Riscos relevantes:
@@ -11,6 +11,12 @@ Site estático em CDN tem superfície pequena. Riscos relevantes:
   preciso) captcha do próprio serviço. **Não** implementar captcha que exija
   resolver desafios de bot manualmente.
 - **Chave do serviço de formulário exposta** → manter em env var, nunca no repo.
+
+## Painel do portfólio
+- Login no Cloudflare Access, com código por e-mail; nenhuma senha guardada no site.
+- O Worker confere assinatura, emissor, público, validade e e-mail em toda chamada,
+  e fecha tudo se faltar configuração.
+- Alterações só da mesma origem; tipos de arquivo em lista fechada (sem SVG/HTML).
 
 ## Gestão de secrets
 - Chaves/endpoints de serviço só em `import.meta.env.VITE_*` no ambiente do build.

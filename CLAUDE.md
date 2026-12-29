@@ -74,4 +74,4 @@ Detalhes em `memory/restrictions.md`.
 - React Router (rotas do site)
 - Formulário de contato via serviço externo (sem backend próprio — ver ADR-003)
 - Deploy: Cloudflare Workers (ver ADR-006)
-- (Sem banco de dados por ora)
+- Portfólio: painel `/admin` com Worker + R2 + D1 (ver ADR-007); sem outro banco

@@ -14,6 +14,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Política de Privacidade.
 - [x] Header fixo + footer + WhatsApp flutuante.
 - [x] Responsivo mobile-first (build React + Vite + Tailwind com os tokens do design).
+- [ ] Ativar o painel do portfólio (passos no ADR-007).
 - [ ] Meta/OG tags por página (base no index.html; título já é por rota; falta descrição e OG).
 - [x] Deploy no Cloudflare (ADR-006).
 
@@ -41,8 +42,8 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] **Logo** — wordmark "GueZ." com asas recebido (`src/logo.png`, PNG transparente).
       Variantes geradas em `src/assets/`: `logo-marrom.png` (header, fundo claro) e
       `logo-creme.png` (rodapé, fundo escuro). *Nice-to-have:* versão SVG p/ nitidez em telas grandes.
-- [ ] **Fotos/vídeos reais** — reel do hero, retratos de Lucy e Érica, stills de
-      eventos/real time, cases Casa Coffee Colab e H.Maria Joias. (Hoje: placeholders.)
+- [ ] **Fotos/vídeos reais** — reel do hero, retratos de Lucy e Érica, fotos e
+      vídeos dos 4 cases e dos avulsos (pelo painel). (Hoje: placeholders.)
 - [ ] **Preços dos planos** Light/Basic/Plus (ou manter "Investimento sob consulta").
 - [x] **Número de WhatsApp** real em `src/constants/site.js`.
 - [ ] **Depoimentos** — confirmar com a Casa Coffee Colab e a H.Maria Joias se as frases
@@ -50,7 +51,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [ ] Confirmar tipografia: **Georgia + Work Sans** (ou Arial p/ zero web-font).
 
 ## Decisões pendentes (não bloqueiam o build)
-- Serviço de formulário (Formspree × Web3Forms × Netlify).
+- ~~Serviço de formulário~~ — Web3Forms. Falta a chave, criada com o e-mail da GueZ.
 - ~~Plataforma de embed de vídeo~~ — resolvido: lightbox toca **dentro do site**
   (`src/lib/videoEmbed.js`) via arquivo próprio `.mp4` (`<video>` nativo), YouTube ou
   Vimeo. **Instagram foi descartado**: o embed do IG não toca inline, redireciona pra

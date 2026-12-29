@@ -1,21 +1,23 @@
 import { useState } from 'react'
-import { FaArrowRight, FaPlay } from 'react-icons/fa6'
+import { FaArrowRight } from 'react-icons/fa6'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
-import VideoModal from '../components/VideoModal.jsx'
+import CardPortfolio from '../components/CardPortfolio.jsx'
+import MidiaModal from '../components/MidiaModal.jsx'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
-import { PORTFOLIO_DESTAQUE } from '../constants/portfolio.js'
+import { MAX_DESTAQUES } from '../constants/portfolio.js'
 import { DEPOIMENTOS } from '../constants/depoimentos.js'
-import { parseVideo } from '../lib/videoEmbed.js'
+import { usePortfolio } from '../hooks/usePortfolio.js'
 
 const container = 'mx-auto max-w-6xl px-4 md:px-8 lg:px-8'
 
 export default function Home() {
-  const [videoAtivo, setVideoAtivo] = useState(null) // { kind, src, titulo } | null
+  const [midiaAtiva, setMidiaAtiva] = useState(null) // { kind, src, titulo } | null
   const [nome, setNome] = useState('')
   const [canal, setCanal] = useState('')
   const navigate = useNavigate()
+  const destaques = usePortfolio().filter((i) => i.destaque).slice(0, MAX_DESTAQUES)
 
   // Leva o que já foi digitado para /contato pelo estado da rota (nunca pela URL).
   const continuarContato = (e) => {
@@ -152,52 +154,10 @@ export default function Home() {
       {/* PORTFÓLIO DESTAQUE */}
       <section className={`${container} pb-10 md:pb-12 lg:pb-16`}>
         <h2 className="font-display text-[21px] md:text-[26px] lg:text-[30px] leading-snug mb-3 md:mb-5">Cases em destaque</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4 lg:gap-5">
-          {PORTFOLIO_DESTAQUE.map((item) => {
-            const embed = parseVideo(item.videoUrl)
-            const midia = (
-              <div className="relative">
-                <ImagePlaceholder
-                  label={`Imagem de ${item.titulo} em breve`}
-                  marca
-                  bordered={false}
-                  rounded="rounded-none"
-                  className="h-[100px] md:h-[140px] lg:h-[180px] w-full"
-                />
-                {embed && (
-                  <div className="absolute inset-0 grid place-items-center pointer-events-none">
-                    <span className="grid place-items-center w-8 h-8 md:w-10 md:h-10 rounded-full bg-marrom/55">
-                      <FaPlay className="text-papel ml-0.5" size={13} aria-hidden="true" />
-                    </span>
-                  </div>
-                )}
-                {item.isRealtime && (
-                  <span className="absolute top-1.5 left-1.5 md:top-2 md:left-2 lg:top-2.5 lg:left-2.5 bg-papel rounded-pill px-1.5 md:px-2 lg:px-2.5 py-0.5 md:py-1 text-[11px] font-bold text-laranja-cta">
-                    REAL TIME
-                  </span>
-                )}
-              </div>
-            )
-            return (
-              <div key={item.id} className="relative rounded-md md:rounded-md lg:rounded-lg overflow-hidden bg-papel border border-linha">
-                {embed ? (
-                  <button
-                    type="button"
-                    onClick={() => setVideoAtivo({ kind: embed.kind, src: embed.src, titulo: item.titulo })}
-                    aria-label={`Assistir: ${item.titulo}`}
-                    className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-laranja-cta"
-                  >
-                    {midia}
-                  </button>
-                ) : (
-                  midia
-                )}
-                <div className="px-2.5 md:px-3 lg:px-3.5 py-2 md:py-2.5 lg:py-3 text-[13px] lg:text-sm font-semibold">
-                  {item.titulo}
-                </div>
-              </div>
-            )
-          })}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4 lg:gap-5">
+          {destaques.map((item) => (
+            <CardPortfolio key={item.id} item={item} onAbrir={setMidiaAtiva} altura="h-[120px] md:h-[140px] lg:h-[180px]" />
+          ))}
         </div>
         <Link to="/portfolio" className="inline-flex items-center gap-2 min-h-11 mt-2 md:mt-4 text-sm md:text-[14.5px] font-semibold text-laranja-cta no-underline hover:underline">
           Ver portfólio completo <FaArrowRight size={12} aria-hidden="true" />
@@ -253,12 +213,12 @@ export default function Home() {
         </div>
       </section>
 
-      {videoAtivo && (
-        <VideoModal
-          kind={videoAtivo.kind}
-          src={videoAtivo.src}
-          titulo={videoAtivo.titulo}
-          onClose={() => setVideoAtivo(null)}
+      {midiaAtiva && (
+        <MidiaModal
+          kind={midiaAtiva.kind}
+          src={midiaAtiva.src}
+          titulo={midiaAtiva.titulo}
+          onClose={() => setMidiaAtiva(null)}
         />
       )}
     </>

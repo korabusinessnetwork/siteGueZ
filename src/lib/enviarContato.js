@@ -1,29 +1,40 @@
-// Camada de serviço — único ponto que fala com o provedor de formulário (ADR-003).
+// Camada de serviço: único ponto que fala com o provedor de formulário (ADR-003).
 // Trocar de provedor mexe SÓ aqui, nunca no componente.
 //
-// Sem VITE_FORM_ENDPOINT: em dev simula sucesso após um pequeno atraso; no site
-// publicado falha, para o visitante nunca ver "enviada" numa mensagem que se
-// perdeu. Com o endpoint, faz POST real (Formspree /
-// Web3Forms / Netlify Forms — todos aceitam POST JSON).
+// Provedor: Web3Forms. A mensagem chega no e-mail que gerou a chave, por isso a
+// chave deve ser criada com o e-mail da GueZ. Ela é pública por natureza.
+//
+// Sem VITE_WEB3FORMS_KEY: em dev simula sucesso; no site publicado falha, para o
+// visitante nunca ver "enviada" numa mensagem que se perdeu.
 
-const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT
+const CHAVE = import.meta.env.VITE_WEB3FORMS_KEY
 
 export async function enviarContato(dados) {
-  if (!ENDPOINT) {
+  if (!CHAVE) {
     if (!import.meta.env.DEV) throw new Error('Formulário sem provedor configurado')
-    console.warn('[enviarContato] VITE_FORM_ENDPOINT não configurado — simulando envio.')
+    console.warn('[enviarContato] VITE_WEB3FORMS_KEY não configurada, simulando envio.')
     await new Promise((r) => setTimeout(r, 900))
     return { ok: true, simulado: true }
   }
 
-  const resp = await fetch(ENDPOINT, {
+  const resp = await fetch('https://api.web3forms.com/submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(dados),
+    body: JSON.stringify({
+      access_key: CHAVE,
+      subject: `Novo contato pelo site: ${dados.tipo}`,
+      from_name: 'Site GueZ',
+      botcheck: dados.botcheck,
+      name: dados.nome,
+      email: dados.email,
+      WhatsApp: dados.whatsapp || 'não informado',
+      'Tipo de projeto': dados.tipo,
+      message: dados.mensagem || '(sem mensagem)',
+      'Consentimento LGPD': 'sim',
+    }),
   })
 
-  if (!resp.ok) {
-    throw new Error(`Falha no envio (${resp.status})`)
-  }
+  const corpo = await resp.json().catch(() => null)
+  if (!resp.ok || !corpo?.success) throw new Error(`Falha no envio (${resp.status})`)
   return { ok: true }
 }

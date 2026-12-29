@@ -9,7 +9,7 @@ const VARIANTS = {
 
 const SIZES = {
   sm: 'px-4 py-3 text-[13px] leading-5',
-  md: 'px-6 py-3 text-sm',
+  md: 'px-5 sm:px-6 py-3 text-sm',
   lg: 'px-7 py-4 text-[15px]',
 }
 
@@ -25,7 +25,7 @@ export default function Button({
   ...rest
 }) {
   const display = block ? 'block w-full text-center' : 'inline-block text-center'
-  const cls = `${display} rounded-pill font-semibold transition-colors no-underline disabled:opacity-70 disabled:cursor-wait ${SIZES[size]} ${VARIANTS[variant]} ${className}`
+  const cls = `${display} rounded-pill font-semibold text-balance transition-colors no-underline disabled:opacity-70 disabled:cursor-wait ${SIZES[size]} ${VARIANTS[variant]} ${className}`
   if (href) {
     return (
       <a href={href} className={cls} {...rest}>

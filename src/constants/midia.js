@@ -1,0 +1,28 @@
+// Regras de mídia do portfólio, usadas pelo painel e pelo Worker (ADR-007).
+export const TIPOS_ACEITOS = {
+  'image/jpeg': 'foto',
+  'image/png': 'foto',
+  'image/webp': 'foto',
+  'image/avif': 'foto',
+  'video/mp4': 'video',
+  'video/webm': 'video',
+}
+export const CATEGORIAS = ['realtime', 'social', 'foto', 'video']
+export const MAX_TITULO = 80
+export const MAX_ARQUIVO = 95 * 1000 * 1000 // o Cloudflare grátis recusa acima de 100 MB
+export const MAX_TOTAL = 9 * 1000 * 1000 * 1000 // abaixo dos 10 GB grátis do R2
+
+// Devolve a mensagem de erro, ou null se os dados servem.
+export function erroDosDados({ titulo, categoria }) {
+  if (typeof titulo !== 'string' || !titulo.trim()) return 'Informe um título.'
+  if (titulo.trim().length > MAX_TITULO) return `Use um título de até ${MAX_TITULO} caracteres.`
+  if (!CATEGORIAS.includes(categoria)) return 'Escolha uma categoria.'
+  return null
+}
+
+export function erroDoArquivo({ type, size }) {
+  if (!Object.hasOwn(TIPOS_ACEITOS, type)) return 'Formato não aceito. Use JPG, PNG, WebP, AVIF, MP4 ou WebM.'
+  if (!(size > 0)) return 'O arquivo está vazio.'
+  if (size > MAX_ARQUIVO) return 'O arquivo passa de 95 MB. Exporte uma versão mais leve.'
+  return null
+}

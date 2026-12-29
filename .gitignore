@@ -10,3 +10,6 @@ dist-ssr
 
 # Config local da sessão (não versionar)
 .claude/settings.local.json
+
+# Estado local do wrangler
+.wrangler

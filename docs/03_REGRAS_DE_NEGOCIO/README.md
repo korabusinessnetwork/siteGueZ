@@ -39,8 +39,8 @@
    (captamos → editamos no local → entregamos durante o evento). Puxar o case
    Casa Coffee Colab.
 
-5. **Portfólio / cases em destaque** — grid com Casa Coffee Colab e H.Maria
-   Joias; selo nos trabalhos de real time. Link → `/portfolio`.
+5. **Portfólio / cases em destaque** — Beca Malheiros, Bynice Modas, Escola
+   Fernanda Carvalho e Abitar Home. Link → `/portfolio`.
 
 6. **Conteúdo que educa (autoridade)** — opcional: destacar que a GueZ ensina
    (ex.: "4 tipos de conteúdo que funcionam"), reforçando expertise.
@@ -67,7 +67,8 @@
 
 ## Página: Portfólio (`/portfolio`)
 - Grade filtrável (Eventos/Real time · Social · Foto · Vídeo).
-- Cases-âncora: **Casa Coffee Colab** e **H.Maria Joias** com fotos reais.
+- Os 4 cases em destaque primeiro; depois os **avulsos**, cadastrados um a um no
+  painel, que aparecem só aqui e nunca na Home.
 - Cada item: capa (poster) → abre vídeo (embed) ou galeria; selo "real time".
 - **CTA:** "Quero um conteúdo assim".
 

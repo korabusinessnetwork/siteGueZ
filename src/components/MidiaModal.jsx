@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef } from 'react'
 import { IoClose } from 'react-icons/io5'
 
-// Lightbox de vídeo. Toca DENTRO do site:
+// Lightbox de foto e vídeo, DENTRO do site:
+//   kind 'foto'  → <img>
 //   kind 'file'  → <video> nativo (autoplay ao abrir, controles, inline)
 //   kind youtube/vimeo → player embutido (iframe), 16:9
 // O player só é montado enquanto o modal está aberto (lazy). O <dialog> nativo
 // prende o foco, fecha no Esc e devolve o foco ao card de origem.
-export default function VideoModal({ kind, src, titulo, onClose }) {
+export default function MidiaModal({ kind, src, titulo, onClose }) {
   const dialogRef = useRef(null)
-  const isFile = kind === 'file'
+  const isFile = kind === 'file' || kind === 'foto'
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -29,7 +30,7 @@ export default function VideoModal({ kind, src, titulo, onClose }) {
         onClose()
       }}
       onClick={onClose}
-      aria-label={`Vídeo: ${titulo}`}
+      aria-label={titulo}
       className="m-0 w-full h-full max-w-none max-h-none border-0 bg-marrom/85 p-4 backdrop:bg-transparent"
     >
       <div className="flex min-h-full items-center justify-center">
@@ -40,13 +41,15 @@ export default function VideoModal({ kind, src, titulo, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar vídeo"
+            aria-label="Fechar"
             className="mb-3 ml-auto grid place-items-center w-11 h-11 rounded-full bg-creme text-marrom hover:bg-papel focus-visible:outline-dourado"
           >
             <IoClose size={20} aria-hidden="true" />
           </button>
 
-          {isFile ? (
+          {kind === 'foto' ? (
+            <img src={src} alt={titulo} className="block mx-auto max-w-full max-h-[75vh] rounded-md shadow-soft" />
+          ) : kind === 'file' ? (
             <video
               src={src}
               controls

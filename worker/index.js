@@ -1,0 +1,165 @@
+import { autenticar } from './auth.js'
+import { MAX_TOTAL, TIPOS_ACEITOS, erroDoArquivo, erroDosDados } from '../src/constants/midia.js'
+
+const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+const ROTA_MIDIA = new RegExp(`^/midia/(${UUID})$`)
+const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})$`)
+
+const json = (dados, status = 200, cache = 'no-store') =>
+  Response.json(dados, { status, headers: { 'Cache-Control': cache } })
+const erro = (mensagem, status) => json({ erro: mensagem }, status)
+
+const paraSite = (m) => ({
+  id: m.id,
+  titulo: m.titulo,
+  categoria: m.categoria,
+  tipo: m.tipo,
+  destaque: Boolean(m.destaque),
+  url: `/midia/${m.id}`,
+})
+
+const listar = async (env) =>
+  (await env.DB.prepare('SELECT * FROM midias ORDER BY ordem, criado_em DESC').all()).results
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    const { pathname } = url
+    const { method } = request
+    try {
+      const midia = pathname.match(ROTA_MIDIA)
+      if (midia && (method === 'GET' || method === 'HEAD')) return await servirMidia(request, env, midia[1])
+      if (pathname === '/api/portfolio' && method === 'GET') {
+        return json({ itens: (await listar(env)).map(paraSite) }, 200, 'public, max-age=60')
+      }
+      if (pathname.startsWith('/api/admin/')) {
+        if (!(await autenticar(request, env))) return erro('Entre com o e-mail da GueZ.', 401)
+        // Bloqueia envio disparado por outro site com a sessão de quem está logada.
+        if (method !== 'GET' && request.headers.get('Origin') !== url.origin) {
+          return erro('Origem não permitida.', 403)
+        }
+        return await admin(request, env, url)
+      }
+      return erro('Não encontrado.', 404)
+    } catch (e) {
+      console.error('erro na api', method, pathname, e?.message)
+      return erro('Algo deu errado. Tente de novo.', 500)
+    }
+  },
+}
+
+async function admin(request, env, url) {
+  const { method } = request
+  const { pathname } = url
+
+  if (pathname === '/api/admin/midias' && method === 'GET') {
+    const itens = await listar(env)
+    return json({
+      itens: itens.map((m) => ({ ...paraSite(m), tamanho: m.tamanho })),
+      usado: itens.reduce((soma, m) => soma + m.tamanho, 0),
+      limite: MAX_TOTAL,
+    })
+  }
+  if (pathname === '/api/admin/midias' && method === 'POST') return enviar(request, env, url)
+  if (pathname === '/api/admin/ordem' && method === 'PUT') return ordenar(request, env)
+
+  const id = pathname.match(ROTA_ITEM)?.[1]
+  if (id && method === 'PATCH') return editar(request, env, id)
+  if (id && method === 'DELETE') {
+    const { meta } = await env.DB.prepare('DELETE FROM midias WHERE id = ?').bind(id).run()
+    if (!meta.changes) return erro('Esse item não existe mais.', 404)
+    await env.MIDIAS.delete(id)
+    return json({ ok: true })
+  }
+  return erro('Não encontrado.', 404)
+}
+
+async function enviar(request, env, url) {
+  const dados = {
+    titulo: url.searchParams.get('titulo') ?? '',
+    categoria: url.searchParams.get('categoria') ?? '',
+  }
+  const type = request.headers.get('Content-Type') ?? ''
+  const size = Number(request.headers.get('Content-Length'))
+  const problema = erroDosDados(dados) ?? erroDoArquivo({ type, size })
+  if (problema) return erro(problema, 400)
+
+  const usado = (await env.DB.prepare('SELECT COALESCE(SUM(tamanho), 0) AS total FROM midias').first()).total
+  if (usado + size > MAX_TOTAL) return erro('O espaço grátis acabou. Exclua algum item antes.', 409)
+
+  const id = crypto.randomUUID()
+  const salvo = await env.MIDIAS.put(id, request.body, { httpMetadata: { contentType: type } })
+  try {
+    await env.DB.prepare(
+      `INSERT INTO midias (id, titulo, categoria, tipo, tamanho, destaque, ordem)
+       VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MIN(ordem), 0) - 1 FROM midias))`,
+    )
+      .bind(id, dados.titulo.trim(), dados.categoria, TIPOS_ACEITOS[type], salvo.size, url.searchParams.get('destaque') === '1' ? 1 : 0)
+      .run()
+  } catch (e) {
+    await env.MIDIAS.delete(id) // não deixa arquivo solto ocupando espaço
+    throw e
+  }
+  return json({ id }, 201)
+}
+
+const lerJson = (request) => request.json().catch(() => null)
+
+async function editar(request, env, id) {
+  const dados = await lerJson(request)
+  const problema = dados ? erroDosDados(dados) : 'Dados inválidos.'
+  if (problema) return erro(problema, 400)
+  const { meta } = await env.DB.prepare('UPDATE midias SET titulo = ?, categoria = ?, destaque = ? WHERE id = ?')
+    .bind(dados.titulo.trim(), dados.categoria, dados.destaque ? 1 : 0, id)
+    .run()
+  return meta.changes ? json({ ok: true }) : erro('Esse item não existe mais.', 404)
+}
+
+async function ordenar(request, env) {
+  const ids = (await lerJson(request))?.ids
+  if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || !ids.every((i) => typeof i === 'string')) {
+    return erro('Dados inválidos.', 400)
+  }
+  // Uma consulta só: mantém a troca atômica e longe do limite de consultas.
+  await env.DB.prepare(
+    `UPDATE midias SET ordem = (SELECT key FROM json_each(?1) WHERE value = midias.id)
+     WHERE id IN (SELECT value FROM json_each(?1))`,
+  )
+    .bind(JSON.stringify(ids))
+    .run()
+  return json({ ok: true })
+}
+
+async function servirMidia(request, env, id) {
+  const pedeTrecho = request.headers.has('Range')
+  let obj
+  try {
+    obj = await env.MIDIAS.get(id, { onlyIf: request.headers, ...(pedeTrecho && { range: request.headers }) })
+  } catch (e) {
+    if (pedeTrecho) return new Response(null, { status: 416 })
+    throw e
+  }
+  if (!obj) return erro('Não encontrado.', 404)
+
+  const headers = new Headers({
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'X-Content-Type-Options': 'nosniff',
+    ETag: obj.httpEtag,
+  })
+  obj.writeHttpMetadata(headers)
+  if (!obj.body) return new Response(null, { status: 304, headers })
+
+  let status = 200
+  let tamanho = obj.size
+  if (pedeTrecho && obj.range) {
+    const inicio = obj.range.offset ?? obj.size - obj.range.suffix
+    tamanho = obj.range.length ?? obj.size - inicio
+    const pedido = Number(request.headers.get('Range').match(/^bytes=(\d+)-/)?.[1] ?? 0)
+    if (pedido >= obj.size) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${obj.size}` } })
+    headers.set('Content-Range', `bytes ${inicio}-${inicio + tamanho - 1}/${obj.size}`)
+    status = 206
+  }
+  headers.set('Content-Length', String(tamanho))
+  return new Response(request.method === 'HEAD' ? null : obj.body, { status, headers })
+}
