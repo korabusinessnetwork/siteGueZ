@@ -22,7 +22,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Horário e cidades ficam fora do site: a GueZ trabalha sob demanda.
 - [x] Fotos da dupla no painel (migration 0005), no ar desde 2026-12-29.
 - [x] Política de Privacidade final, com os ajustes aprovados em 2026-12-29.
-- [ ] Publicar: vídeo do topo no painel (migration 0006). Pronto na branch.
+- [x] Vídeo do topo no painel (migration 0006), no ar desde 2026-12-29.
 - [ ] Painel, próximos: várias fotos por envio, lixeira, escolher capa do vídeo, editar
       depoimentos, várias fotos por case.
 - [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.
