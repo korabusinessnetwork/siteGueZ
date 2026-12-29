@@ -34,11 +34,12 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - `wrangler.admin.jsonc` é a configuração completa; `wrangler.jsonc` publica só o site.
 
 ## Ativação (uma vez)
-1. Ativar o R2 e o Zero Trust (plano Free) no painel do Cloudflare.
-2. `npx wrangler r2 bucket create guez-midias` e `npx wrangler d1 create guez`;
-   colar o `database_id` em `wrangler.admin.jsonc`.
-3. `npx wrangler d1 migrations apply guez --remote -c wrangler.admin.jsonc`.
-4. No Access, criar um aplicativo self-hosted para `<endereço>/admin` e
+Feito em 2026-12-29: R2 ativo, bucket `guez-midias`, banco D1 `guez` com a migration
+0001 e `database_id` em `wrangler.admin.jsonc`.
+
+Falta:
+1. Ativar o Zero Trust (plano Free) no painel do Cloudflare.
+2. No Access, criar um aplicativo self-hosted para `<endereço>/admin` e
    `<endereço>/api/admin`, com login por código e só o e-mail da GueZ.
-5. Preencher `TEAM_DOMAIN` e `POLICY_AUD` em `wrangler.admin.jsonc`.
-6. `npm run build && npx wrangler deploy -c wrangler.admin.jsonc`.
+3. Preencher `TEAM_DOMAIN` e `POLICY_AUD` em `wrangler.admin.jsonc`.
+4. `npm run build && npx wrangler deploy -c wrangler.admin.jsonc`.

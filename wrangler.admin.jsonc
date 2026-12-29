@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "guez",
-      "database_id": "PREENCHER_NA_ATIVACAO",
+      "database_id": "7d8f67f6-4e33-4148-987a-b092a0f4505d",
       "migrations_dir": "worker/migrations"
     }
   ],
