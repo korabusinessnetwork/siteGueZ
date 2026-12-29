@@ -1,7 +1,7 @@
 # ADR-001: Stack — React + Vite + Tailwind, deploy Vercel
 
 ## Status
-Aceito · 2026-07-20
+Aceito · 2026-07-20 · deploy substituído pelo ADR-006
 
 ## Contexto
 O site da GueZ é institucional + portfólio, com muito vídeo/foto, mobile-first,

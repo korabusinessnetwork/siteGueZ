@@ -13,7 +13,7 @@ Site estático em CDN tem superfície pequena. Riscos relevantes:
 - **Chave do serviço de formulário exposta** → manter em env var, nunca no repo.
 
 ## Gestão de secrets
-- Chaves/endpoints de serviço só em `import.meta.env.VITE_*` e no painel da Vercel.
+- Chaves/endpoints de serviço só em `import.meta.env.VITE_*` no ambiente do build.
 - **Nunca** commitar `.env`. Versionar apenas `.env.example` (sem valores reais).
 - Atenção: variáveis `VITE_*` vão para o bundle público — usar só chaves que
   podem ser públicas (form endpoints costumam ser). Nada sensível no front.
@@ -33,7 +33,7 @@ Site estático em CDN tem superfície pequena. Riscos relevantes:
 ## Checklist por release
 - [ ] Nenhum secret hardcodado no código.
 - [ ] `.env` fora do versionamento; `.env.example` atualizado.
-- [ ] HTTPS ativo (Vercel) e headers básicos de segurança.
+- [ ] HTTPS ativo (Cloudflare) e headers básicos de segurança.
 - [ ] Formulário: consentimento LGPD presente e funcional.
 - [ ] Política de Privacidade acessível e linkada no form e no footer.
 - [ ] Validação de inputs do formulário antes do envio.

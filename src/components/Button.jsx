@@ -4,11 +4,11 @@ const VARIANTS = {
   solid: 'bg-laranja-cta text-papel hover:bg-laranja-cta-hover',
   outline: 'border-[1.5px] border-marrom text-marrom hover:bg-marrom/5',
   outlineLight: 'border-[1.5px] border-creme text-creme hover:bg-creme/10',
-  gold: 'bg-dourado text-marrom hover:bg-dourado-escuro',
+  gold: 'bg-dourado text-marrom hover:bg-dourado-claro',
 }
 
 const SIZES = {
-  sm: 'px-4 py-2 text-xs',
+  sm: 'px-4 py-3 text-[13px] leading-5',
   md: 'px-6 py-3 text-sm',
   lg: 'px-7 py-4 text-[15px]',
 }
@@ -25,7 +25,7 @@ export default function Button({
   ...rest
 }) {
   const display = block ? 'block w-full text-center' : 'inline-block text-center'
-  const cls = `${display} rounded-pill font-semibold transition-colors no-underline ${SIZES[size]} ${VARIANTS[variant]} ${className}`
+  const cls = `${display} rounded-pill font-semibold transition-colors no-underline disabled:opacity-70 disabled:cursor-wait ${SIZES[size]} ${VARIANTS[variant]} ${className}`
   if (href) {
     return (
       <a href={href} className={cls} {...rest}>

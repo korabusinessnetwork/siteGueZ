@@ -1,73 +1,74 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { IoClose } from 'react-icons/io5'
 
 // Lightbox de vídeo. Toca DENTRO do site:
 //   kind 'file'  → <video> nativo (autoplay ao abrir, controles, inline)
 //   kind youtube/vimeo → player embutido (iframe), 16:9
-// O player só é montado enquanto o modal está aberto (lazy).
+// O player só é montado enquanto o modal está aberto (lazy). O <dialog> nativo
+// prende o foco, fecha no Esc e devolve o foco ao card de origem.
 export default function VideoModal({ kind, src, titulo, onClose }) {
-  const fecharRef = useRef(null)
+  const dialogRef = useRef(null)
   const isFile = kind === 'file'
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
     const overflowAnterior = document.body.style.overflow
     document.body.style.overflow = 'hidden' // trava o scroll do fundo
-    fecharRef.current?.focus()
+    dialog.showModal()
     return () => {
-      document.removeEventListener('keydown', onKey)
+      dialog.close()
       document.body.style.overflow = overflowAnterior
     }
-  }, [onClose])
+  }, [])
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-marrom/85 backdrop-blur-sm p-4"
+    <dialog
+      ref={dialogRef}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
       aria-label={`Vídeo: ${titulo}`}
+      className="m-0 w-full h-full max-w-none max-h-none border-0 bg-marrom/85 p-4 backdrop:bg-transparent"
     >
-      <div
-        className={`relative w-full ${isFile ? 'max-w-2xl' : 'max-w-3xl'}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          ref={fecharRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar vídeo"
-          className="absolute -top-11 right-0 grid place-items-center w-9 h-9 rounded-full bg-creme text-marrom hover:bg-papel"
+      <div className="flex min-h-full items-center justify-center">
+        <div
+          className={`relative w-full ${isFile ? 'max-w-2xl' : 'max-w-3xl'}`}
+          onClick={(e) => e.stopPropagation()}
         >
-          <IoClose size={20} aria-hidden="true" />
-        </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar vídeo"
+            className="mb-3 ml-auto grid place-items-center w-11 h-11 rounded-full bg-creme text-marrom hover:bg-papel focus-visible:outline-dourado"
+          >
+            <IoClose size={20} aria-hidden="true" />
+          </button>
 
-        {isFile ? (
-          <video
-            src={src}
-            controls
-            autoPlay
-            playsInline
-            className="w-full max-h-[82vh] rounded-md bg-black shadow-soft"
-          />
-        ) : (
-          <div className="relative w-full aspect-video overflow-hidden rounded-md bg-black shadow-soft">
-            <iframe
+          {isFile ? (
+            <video
               src={src}
-              title={titulo}
-              className="absolute inset-0 h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-              allowFullScreen
-              loading="lazy"
+              controls
+              autoPlay
+              playsInline
+              className="w-full max-h-[75vh] rounded-md bg-black shadow-soft"
             />
-          </div>
-        )}
+          ) : (
+            <div className="relative w-full aspect-video overflow-hidden rounded-md bg-black shadow-soft">
+              <iframe
+                src={src}
+                title={titulo}
+                className="absolute inset-0 h-full w-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                allowFullScreen
+              />
+            </div>
+          )}
 
-        <div className="mt-3 text-center text-[13px] text-creme-sobre-escuro">{titulo}</div>
+          <div className="mt-3 text-center text-sm text-creme-sobre-escuro">{titulo}</div>
+        </div>
       </div>
-    </div>
+    </dialog>
   )
 }

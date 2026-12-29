@@ -1,11 +1,9 @@
-import Eyebrow from '../components/Eyebrow.jsx'
 import { SITE } from '../constants/site.js'
 
 export default function Privacidade() {
   return (
     <div className="mx-auto max-w-2xl px-4 md:px-8 py-10 md:py-14">
-      <Eyebrow>Política de Privacidade</Eyebrow>
-      <h1 className="font-display text-[26px] md:text-4xl leading-tight mt-1.5 mb-6">
+      <h1 className="font-display text-[26px] md:text-4xl leading-tight mb-6">
         Como cuidamos dos seus dados
       </h1>
 
@@ -32,17 +30,17 @@ export default function Privacidade() {
 
         <Section titulo="Seus direitos">
           Você pode, a qualquer momento, pedir acesso, correção ou exclusão dos seus dados. É só
-          escrever para <a href={`mailto:${SITE.email}`} className="text-laranja-cta">{SITE.email}</a>.
+          escrever para <a href={`mailto:${SITE.email}`} className="text-laranja-cta underline underline-offset-2">{SITE.email}</a>.
         </Section>
 
         <Section titulo="Contato">
           Dúvidas sobre esta política? Fale com a gente pelo e-mail acima ou pelo Instagram{' '}
-          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-laranja-cta">
+          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-laranja-cta underline underline-offset-2">
             @{SITE.instagram}
           </a>.
         </Section>
 
-        <p className="text-xs text-marrom-label mt-2">
+        <p className="text-[13px] text-marrom-label mt-2">
           Última atualização: julho de 2026 · Este texto é um rascunho inicial e pode ser revisado.
         </p>
       </div>

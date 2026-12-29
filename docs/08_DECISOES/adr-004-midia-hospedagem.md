@@ -1,7 +1,7 @@
 # ADR-004: Mídia e hospedagem — vídeo por embed, fotos estáticas, sem banco na v1
 
 ## Status
-Aceito · 2026-07-21
+Aceito · 2026-07-21 · hospedagem substituída pelo ADR-006
 
 ## Contexto
 O site é institucional + portfólio, com bastante vídeo e foto, em fase bootstrap

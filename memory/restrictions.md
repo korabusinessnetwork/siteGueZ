@@ -12,9 +12,9 @@ metadata:
 - **Tudo em tier gratuito por padrão.** Qualquer item pago é adiado até decisão
   explícita da GueZ (apresentar custo, alternativa gratuita e recomendação).
 - **Único item pago previsto:** domínio próprio `guez.com.br` (~R$40/ano no
-  registro.br) — adiável, começa no `guez.vercel.app` grátis. Vídeo é embed
-  grátis (YouTube/Vimeo) e hospedagem é Vercel free — sem storage/banco pago
-  (ver ADR-004). Formulário só custaria acima do tier free do provedor.
+  registro.br) — adiável, começa no endereço grátis do Cloudflare. Vídeo é embed
+  grátis (YouTube/Vimeo) e hospedagem é Cloudflare free — sem storage/banco pago
+  (ver ADR-004 e ADR-006). Formulário só custaria acima do tier free do provedor.
 
 ## Legal / LGPD
 - O formulário de contato coleta dado pessoal (nome, e-mail, telefone, mensagem).

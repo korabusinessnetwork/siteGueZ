@@ -20,3 +20,17 @@ export const NAV = [
   { to: '/sobre', label: 'Sobre' },
   { to: '/contato', label: 'Contato' },
 ]
+
+const TITULO_PADRAO = 'GueZ | Marketing e Social Media — Novo Hamburgo/RS'
+const TITULOS = {
+  '/': TITULO_PADRAO,
+  '/servicos': 'Serviços | GueZ',
+  '/portfolio': 'Portfólio | GueZ',
+  '/sobre': 'Sobre | GueZ',
+  '/contato': 'Contato | GueZ',
+  '/privacidade': 'Política de Privacidade | GueZ',
+}
+
+// Título da aba por rota; aceita barra no final ('/sobre/').
+export const tituloDaRota = (pathname) =>
+  TITULOS[pathname.replace(/\/+$/, '') || '/'] || 'Página não encontrada | GueZ'

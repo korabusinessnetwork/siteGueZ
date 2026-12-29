@@ -14,11 +14,11 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Política de Privacidade.
 - [x] Header fixo + footer + WhatsApp flutuante.
 - [x] Responsivo mobile-first (build React + Vite + Tailwind com os tokens do design).
-- [ ] Meta/OG tags por página (base no index.html; falta por-rota).
-- [ ] Deploy na Vercel.
+- [ ] Meta/OG tags por página (base no index.html; título já é por rota; falta descrição e OG).
+- [x] Deploy no Cloudflare (ADR-006).
 
-> Build feito com **placeholders** de imagem/vídeo e formulário em **modo simulação**
-> (sem provedor). Trocar por assets/endpoint reais conforme pendências abaixo.
+> Build feito com **placeholders** de imagem/vídeo e formulário **sem provedor**
+> (simula em dev; no site publicado mostra erro e oferece o e-mail). Trocar por assets/endpoint reais conforme pendências abaixo.
 
 ## Fora da v1 (nice to have / depois)
 - Blog / SEO de conteúdo.
@@ -34,7 +34,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
    WhatsApp real (ver pendências abaixo).
 4. **Build front-end** — inicializar Vite/React + Tailwind (tokens do design
    system) e recriar as páginas conforme `03_REGRAS_DE_NEGOCIO/` e os mockups.
-5. **Deploy** — Vercel + domínio + analytics.
+5. **Deploy** — Cloudflare + domínio + analytics.
 6. **Pós-launch** — SEO local (Novo Hamburgo), ajustes por métrica (contatos/mês).
 
 ## Pendências de assets reais (do handoff de design)
@@ -45,6 +45,8 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
       eventos/real time, cases Casa Coffee Colab e H.Maria Joias. (Hoje: placeholders.)
 - [ ] **Preços dos planos** Light/Basic/Plus (ou manter "Investimento sob consulta").
 - [ ] **Número de WhatsApp** real (placeholder: 5551999999999).
+- [ ] **Depoimentos** — confirmar com a Casa Coffee Colab e a H.Maria Joias se as frases
+      em `src/constants/depoimentos.js` são reais e autorizadas.
 - [ ] Confirmar tipografia: **Georgia + Work Sans** (ou Arial p/ zero web-font).
 
 ## Decisões pendentes (não bloqueiam o build)
@@ -53,7 +55,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
   (`src/lib/videoEmbed.js`) via arquivo próprio `.mp4` (`<video>` nativo), YouTube ou
   Vimeo. **Instagram foi descartado**: o embed do IG não toca inline, redireciona pra
   fora. Falta a GueZ fornecer os vídeos (mp4 em `public/videos/` ou links YouTube/Vimeo).
-- Registrar `guez.com.br` agora ou começar no `guez.vercel.app`.
+- Registrar `guez.com.br` agora ou seguir no endereço grátis do Cloudflare.
 
 ## Dívida técnica
 - Nenhuma ainda (projeto novo).

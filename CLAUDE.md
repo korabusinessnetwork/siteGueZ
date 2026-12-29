@@ -73,5 +73,5 @@ Detalhes em `memory/restrictions.md`.
 - Tailwind CSS (design tokens desacoplados)
 - React Router (rotas do site)
 - Formulário de contato via serviço externo (sem backend próprio — ver ADR-003)
-- Deploy: Vercel
+- Deploy: Cloudflare Workers (ver ADR-006)
 - (Sem banco de dados por ora)

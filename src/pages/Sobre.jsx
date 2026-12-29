@@ -1,10 +1,9 @@
 import Button from '../components/Button.jsx'
-import Eyebrow from '../components/Eyebrow.jsx'
 import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
 
 const DUPLA = [
-  { nome: 'Lucy Freitas', papel: 'Storymaker', label: 'foto Lucy' },
-  { nome: 'Érica Schmidt', papel: 'Marketing & fotografia', label: 'foto Érica' },
+  { nome: 'Lucy Freitas', papel: 'Storymaker', inicial: 'L' },
+  { nome: 'Érica Schmidt', papel: 'Marketing & fotografia', inicial: 'É' },
 ]
 
 const PROCESSO = [
@@ -17,8 +16,7 @@ const PROCESSO = [
 export default function Sobre() {
   return (
     <div className="mx-auto max-w-4xl px-4 md:px-8 py-10 md:py-12 lg:py-14">
-      <Eyebrow>Sobre</Eyebrow>
-      <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mt-1.5 mb-3">
+      <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mb-3">
         Duas mulheres, uma marca feita de histórias
       </h1>
       <p className="text-sm md:text-[17px] leading-relaxed text-marrom-2 max-w-2xl">
@@ -31,7 +29,7 @@ export default function Sobre() {
       <div className="grid grid-cols-2 gap-6 md:gap-10 mt-10 max-w-md">
         {DUPLA.map((p) => (
           <div key={p.nome} className="text-center">
-            <ImagePlaceholder label={p.label} circle className="w-28 h-28 md:w-36 md:h-36 mx-auto" />
+            <ImagePlaceholder label={`Foto de ${p.nome} em breve`} inicial={p.inicial} circle className="w-28 h-28 md:w-36 md:h-36 mx-auto" />
             <div className="text-[15px] font-semibold mt-3">{p.nome}</div>
             <div className="text-[13px] text-marrom-label">{p.papel}</div>
           </div>
@@ -47,8 +45,8 @@ export default function Sobre() {
               {i + 1}
             </div>
             <div>
-              <div className="font-semibold text-[15px] mb-1">{s.t}</div>
-              <div className="text-[13.5px] text-marrom-2 leading-relaxed">{s.d}</div>
+              <h3 className="font-sans font-semibold text-[15px] mb-1">{s.t}</h3>
+              <div className="text-sm text-marrom-2 leading-relaxed">{s.d}</div>
             </div>
           </div>
         ))}

@@ -7,7 +7,7 @@ em eventos** — conteúdo entregue durante o próprio evento.
 ## Visão de 30 segundos
 - **O que é:** vitrine que transforma visitante (vindo do Instagram) em lead.
 - **Escopo v1:** institucional + portfólio, single-tenant, sem backend.
-- **Stack:** React + Vite + Tailwind · deploy Vercel · formulário via serviço externo.
+- **Stack:** React + Vite + Tailwind · deploy Cloudflare · formulário via serviço externo.
 
 ## Onde está o quê
 - **`CLAUDE.md`** — constituição do projeto (leia antes de codar).

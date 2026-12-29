@@ -54,6 +54,6 @@ export const AVULSOS = [
 // Resumo usado na Home
 export const SERVICOS_RESUMO = [
   { titulo: 'Planos mensais', texto: 'Presença constante no social media, do Light ao Plus.', destaque: false },
-  { titulo: 'Real time de eventos ✦', texto: 'Foto e vídeo entregues durante o próprio evento.', destaque: true },
+  { titulo: 'Real time de eventos', texto: 'Foto e vídeo entregues durante o próprio evento.', destaque: true },
   { titulo: 'Avulsos', texto: 'Posts, vídeos, artes e estratégia sob demanda.', destaque: false },
 ]

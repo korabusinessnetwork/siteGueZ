@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { FaPlay } from 'react-icons/fa6'
-import Eyebrow from '../components/Eyebrow.jsx'
 import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import { FILTROS, PORTFOLIO } from '../constants/portfolio.js'
@@ -18,13 +17,12 @@ function PlayGlyph() {
 
 export default function Portfolio() {
   const [filtro, setFiltro] = useState('todos')
-  const [videoAtivo, setVideoAtivo] = useState(null) // { embedUrl, titulo } | null
+  const [videoAtivo, setVideoAtivo] = useState(null) // { kind, src, titulo } | null
   const visiveis = filtro === 'todos' ? PORTFOLIO : PORTFOLIO.filter((i) => i.cat === filtro)
 
   return (
     <div className="mx-auto max-w-5xl px-4 md:px-8 py-10 md:py-12 lg:py-14">
-      <Eyebrow>Portfólio</Eyebrow>
-      <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mt-1.5 mb-2">
+      <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mb-2">
         Histórias que já contamos
       </h1>
       <p className="text-sm md:text-base text-marrom-2 max-w-2xl">
@@ -32,12 +30,14 @@ export default function Portfolio() {
       </p>
 
       {/* FILTROS */}
-      <div className="flex gap-2 overflow-x-auto pb-1 mt-6">
+      <div className="flex flex-wrap gap-2 mt-6" role="group" aria-label="Filtrar portfólio">
         {FILTROS.map((f) => (
           <button
             key={f.id}
+            type="button"
+            aria-pressed={filtro === f.id}
             onClick={() => setFiltro(f.id)}
-            className={`whitespace-nowrap rounded-pill px-4 py-2 text-[12.5px] transition-colors ${
+            className={`whitespace-nowrap rounded-pill px-4 min-h-11 text-[13px] transition-colors ${
               filtro === f.id
                 ? 'bg-laranja-cta text-papel font-semibold'
                 : 'bg-papel text-marrom-2 border border-linha font-medium hover:border-marrom-label'
@@ -55,14 +55,15 @@ export default function Portfolio() {
           const midia = (
             <div className="relative">
               <ImagePlaceholder
-                label={item.placeholder}
+                label={`Imagem de ${item.titulo} em breve`}
+                marca
                 bordered={false}
                 rounded="rounded-none"
                 className="h-[120px] md:h-[150px] lg:h-[170px] w-full"
               />
               {embed && <PlayGlyph />}
               {item.isRealtime && (
-                <span className="absolute top-2 left-2 bg-papel rounded-pill px-2 py-0.5 text-[9px] font-bold text-laranja-cta">
+                <span className="absolute top-2 left-2 bg-papel rounded-pill px-2 py-0.5 text-[11px] font-bold text-laranja-cta">
                   REAL TIME
                 </span>
               )}
@@ -83,8 +84,8 @@ export default function Portfolio() {
                 midia
               )}
               <div className="px-3 py-2.5">
-                <div className="text-[12.5px] font-semibold leading-tight">{item.titulo}</div>
-                <div className="text-[11px] text-marrom-label mt-0.5">{item.tag}</div>
+                <h2 className="font-sans text-sm font-semibold leading-tight">{item.titulo}</h2>
+                <div className="text-[13px] text-marrom-label mt-0.5">{item.tag}</div>
               </div>
             </div>
           )

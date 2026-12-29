@@ -11,10 +11,28 @@
   }
   h1, h2, h3 {
     @apply font-display;
+    text-wrap: balance;
+  }
+  /* Superfícies do navegador na paleta da marca */
+  ::selection {
+    background: theme('colors.dourado');
+    color: theme('colors.marrom');
+  }
+  input, textarea, select {
+    accent-color: theme('colors.laranja-cta');
+    caret-color: theme('colors.laranja-cta');
   }
   /* Foco visível e acessível em toda a navegação por teclado */
   :focus-visible {
     outline: 2px solid theme('colors.laranja-cta');
     outline-offset: 2px;
+  }
+  .bg-marrom :focus-visible {
+    outline-color: theme('colors.dourado');
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }

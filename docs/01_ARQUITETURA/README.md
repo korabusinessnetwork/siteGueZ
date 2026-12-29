@@ -9,7 +9,7 @@
   `/contato`, `/privacidade`).
 - **Formulário de contato:** serviço externo (Formspree / Web3Forms / Netlify
   Forms) — **sem backend próprio** (ver ADR-003).
-- **Deploy:** Vercel (site estático, HTTPS e CDN no tier gratuito).
+- **Deploy:** Cloudflare Workers, ADR-006 (site estático, HTTPS e CDN no tier gratuito).
 - **Sem banco de dados** por ora. Justificativas: ADR-001 (stack), ADR-003 (form).
 
 ## Modelo de arquitetura
@@ -19,7 +19,7 @@ formulário para o serviço externo, isolado numa **camada de serviço** em
 `src/lib/` (nunca chamado direto do componente) — trocar de provedor mexe só ali.
 
 ```
-Visitante ──> Vercel (CDN, HTML/JS/CSS estático)
+Visitante ──> Cloudflare (CDN, HTML/JS/CSS estático)
                    │
                    └─ formulário ──> serviço externo de e-mail  ──> caixa da GueZ
 ```
@@ -41,7 +41,7 @@ src/
 - **Vídeo → embed por link** (YouTube padrão; Vimeo se quiserem player mais
   limpo). **Não** hospedar arquivos de vídeo próprios nem usar banco/storage para
   isso. Item de portfólio guarda só a URL de embed + capa (poster).
-- **Fotos → assets estáticos** no repositório, servidas pela Vercel (CDN grátis);
+- **Fotos → assets estáticos** no repositório, servidas pelo Cloudflare (CDN grátis);
   WebP/AVIF, `srcset`, dimensões explícitas. Se crescer muito → Cloudinary free.
 - **Sem banco de dados na v1** — conteúdo em `src/constants/` (ver `04_MODELAGEM/`).
 
@@ -56,10 +56,10 @@ src/
 
 ## Ambientes e domínio
 - **dev:** `npm run dev` (Vite local).
-- **prod:** Vercel (deploy por push), CDN + HTTPS no tier gratuito.
-- **Domínio:** começar em `guez.vercel.app` (grátis); conectar `guez.com.br`
+- **prod:** Cloudflare Workers (deploy manual, ver ADR-006), CDN + HTTPS no tier gratuito.
+- **Domínio:** começar em `guez.matheusbonato3561.workers.dev` (grátis); conectar `guez.com.br`
   quando registrado (registro.br ~R$40/ano — único item pago; ver ADR-004).
-- Sem staging dedicado na v1 (preview deploys da Vercel cobrem).
+- Sem staging dedicado na v1.
 
 ## Ligações
 - `08_DECISOES/` — ADRs (stack, single-tenant, sem backend).

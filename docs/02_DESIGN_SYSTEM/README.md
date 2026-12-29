@@ -17,13 +17,15 @@
 | `papel-claro` | `#FBF6EC` | Cards, inputs, superfícies elevadas |
 | `creme-escuro` | `#EAD9B8` | Fundo alternativo, blocos de destaque suave |
 | `dourado` | `#D6A24A` | Secundária — selos, ícones, CTA sobre fundo escuro |
-| `dourado-escuro` | `#B5822F` | Hover do dourado, borda de sucesso |
+| `dourado-escuro` | `#B5822F` | Borda de sucesso |
 | `laranja-marca` | `#C24E2C` | Destaque da marca (decorativo, bordas, selos) |
 | `laranja-cta` | `#A83E1D` | Botões sólidos/CTA (mais escuro p/ contraste AA) |
 | `laranja-cta-hover` | `#8F3316` | Hover de botão sólido |
 | `marrom` | `#3B2A1D` | Texto principal; fundo escuro (header/footer/blocos dark) |
 | `marrom-secundario` | `#6B5642` | Texto secundário/parágrafos |
-| `marrom-label` | `#8A6F4E` | Eyebrows, legendas, metadados |
+| `marrom-label` | `#7A6042` | Legendas, metadados (≥4.5:1 sobre creme e papel) |
+| `dourado-claro` | `#E2B563` | Hover do botão dourado |
+| `erro-suave` | `#F6E2D8` | Fundo da mensagem de erro |
 | `creme-sobre-escuro` | `#E7D9BE` | Texto sobre fundo marrom |
 | `linha` | `#DCC9A3` | Bordas de card, divisores |
 

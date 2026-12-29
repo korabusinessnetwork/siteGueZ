@@ -1,0 +1,11 @@
+// Deploy no Cloudflare Workers (arquivos estáticos) — ver ADR-006.
+// Publicar: npm run build && npx wrangler deploy
+{
+  "name": "guez",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Rotas internas (/servicos etc.) abrem direto pelo endereço.
+    "not_found_handling": "single-page-application"
+  }
+}

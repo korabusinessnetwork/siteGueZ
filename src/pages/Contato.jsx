@@ -1,27 +1,36 @@
-import { useState } from 'react'
-import Eyebrow from '../components/Eyebrow.jsx'
+import { useId, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { FaCheck } from 'react-icons/fa6'
 import Button from '../components/Button.jsx'
-import { SITE, whatsappUrl } from '../constants/site.js'
+import { SITE } from '../constants/site.js'
 import { enviarContato } from '../lib/enviarContato.js'
 
 const TIPOS = ['Plano mensal', 'Cobertura em real time', 'Trabalho avulso', 'Ainda não sei']
 const inputCls =
-  'w-full box-border px-3.5 py-3 rounded-sm border-[1.5px] border-linha bg-papel text-marrom text-sm placeholder:text-marrom-label'
+  'w-full box-border px-3.5 py-3 rounded-sm border-[1.5px] border-linha bg-papel text-marrom text-base md:text-sm placeholder:text-marrom-label aria-[invalid=true]:border-laranja-cta'
+
+const FORM_VAZIO = {
+  nome: '',
+  email: '',
+  whatsapp: '',
+  tipo: TIPOS[0],
+  mensagem: '',
+  consentimento: false,
+}
 
 export default function Contato() {
-  const [form, setForm] = useState({
-    nome: '',
-    email: '',
-    whatsapp: '',
-    tipo: TIPOS[0],
-    mensagem: '',
-    consentimento: false,
-  })
+  // Dados trazidos da Home ou de Serviços pelo estado da rota (nunca pela URL).
+  const { state } = useLocation()
+  const [form, setForm] = useState({ ...FORM_VAZIO, ...state })
+  const formRef = useRef(null)
   const [erros, setErros] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | success | error
 
-  const set = (k) => (e) =>
-    setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  const set = (k) => (e) => {
+    const valor = e.target.type === 'checkbox' ? e.target.checked : e.target.value
+    setForm((f) => ({ ...f, [k]: valor }))
+    setErros((er) => ({ ...er, [k]: undefined }))
+  }
 
   const validar = () => {
     const er = {}
@@ -29,7 +38,9 @@ export default function Contato() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) er.email = 'E-mail inválido'
     if (!form.consentimento) er.consentimento = 'Necessário para entrarmos em contato'
     setErros(er)
-    return Object.keys(er).length === 0
+    const primeiro = Object.keys(er)[0]
+    if (primeiro) formRef.current.elements[primeiro].focus()
+    return !primeiro
   }
 
   const onSubmit = async (e) => {
@@ -38,6 +49,7 @@ export default function Contato() {
     setStatus('sending')
     try {
       await enviarContato(form)
+      setForm(FORM_VAZIO)
       setStatus('success')
     } catch {
       setStatus('error')
@@ -46,8 +58,7 @@ export default function Contato() {
 
   return (
     <div className="mx-auto max-w-xl px-4 md:px-8 py-10 md:py-12 lg:py-14">
-      <Eyebrow>Contato</Eyebrow>
-      <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mt-1.5 mb-2">
+      <h1 className="font-display text-[26px] md:text-[32px] lg:text-4xl leading-tight mb-2">
         Vamos contar essa história?
       </h1>
       <p className="text-sm md:text-base text-marrom-2">
@@ -55,92 +66,117 @@ export default function Contato() {
       </p>
 
       {/* Canais diretos */}
-      <div className="flex flex-col gap-2 text-[13px] mt-6">
-        <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-marrom no-underline">
+      <div className="flex flex-col text-sm mt-4">
+        <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-11 md:min-h-8 text-marrom no-underline hover:underline">
           <b className="text-laranja-cta">Instagram</b> @{SITE.instagram}
         </a>
-        <a href={`mailto:${SITE.email}`} className="text-marrom no-underline">
+        <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-1.5 min-h-11 md:min-h-8 text-marrom no-underline hover:underline">
           <b className="text-laranja-cta">E-mail</b> {SITE.email}
         </a>
-        <div>
+        <div className="flex items-center gap-1.5 min-h-11 md:min-h-8">
           <b className="text-laranja-cta">Onde</b> {SITE.local}
         </div>
       </div>
 
       {/* Formulário */}
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3.5 mt-6">
-        <Field label="Nome" erro={erros.nome}>
-          <input className={inputCls} placeholder="Seu nome" value={form.nome} onChange={set('nome')} />
-        </Field>
-        <Field label="E-mail" erro={erros.email}>
-          <input className={inputCls} type="email" placeholder="voce@email.com" value={form.email} onChange={set('email')} />
-        </Field>
-        <Field label="WhatsApp">
-          <input className={inputCls} placeholder="(51) 9 9999-9999" value={form.whatsapp} onChange={set('whatsapp')} />
-        </Field>
-        <Field label="Tipo de projeto">
-          <select className={inputCls} value={form.tipo} onChange={set('tipo')}>
-            {TIPOS.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Mensagem">
-          <textarea
-            className={`${inputCls} resize-y`}
-            rows={4}
-            placeholder="Conta um pouco sobre sua marca ou evento"
-            value={form.mensagem}
-            onChange={set('mensagem')}
-          />
-        </Field>
+      {status === 'success' ? (
+        <div role="status" className="mt-6 p-6 rounded-md bg-papel border border-dourado-escuro">
+          <h2 className="flex items-center gap-2.5 font-display text-[21px] mb-1.5">
+            <FaCheck className="shrink-0 text-laranja-cta" size={16} aria-hidden="true" />
+            Mensagem enviada!
+          </h2>
+          <p className="text-sm text-marrom-2 mb-4">Retornamos em breve.</p>
+          <Button type="button" variant="outline" onClick={() => setStatus('idle')}>
+            Enviar outra mensagem
+          </Button>
+        </div>
+      ) : (
+        <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4 mt-6">
+          <Field label="Nome" erro={erros.nome}>
+            {(a) => <input {...a} name="nome" required autoComplete="name" className={inputCls} placeholder="Seu nome" value={form.nome} onChange={set('nome')} />}
+          </Field>
+          <Field label="E-mail" erro={erros.email}>
+            {(a) => <input {...a} name="email" required type="email" autoComplete="email" className={inputCls} placeholder="voce@email.com" value={form.email} onChange={set('email')} />}
+          </Field>
+          <Field label="WhatsApp (opcional)">
+            {(a) => <input {...a} name="whatsapp" type="tel" autoComplete="tel" className={inputCls} placeholder="(51) 9 9999-9999" value={form.whatsapp} onChange={set('whatsapp')} />}
+          </Field>
+          <Field label="Tipo de projeto">
+            {(a) => (
+              <select {...a} name="tipo" className={inputCls} value={form.tipo} onChange={set('tipo')}>
+                {TIPOS.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label="Mensagem (opcional)">
+            {(a) => (
+              <textarea
+                {...a}
+                name="mensagem"
+                className={`${inputCls} resize-y`}
+                rows={4}
+                placeholder="Conta um pouco sobre sua marca ou evento"
+                value={form.mensagem}
+                onChange={set('mensagem')}
+              />
+            )}
+          </Field>
 
-        <label className="flex gap-2.5 items-start text-xs text-marrom-2 leading-snug">
-          <input type="checkbox" className="mt-0.5" checked={form.consentimento} onChange={set('consentimento')} />
-          Concordo com o uso dos meus dados para contato, conforme a LGPD (ver{' '}
-          <a href="/privacidade" className="text-laranja-cta">Política de Privacidade</a>).
-        </label>
-        {erros.consentimento && <p className="text-xs text-laranja-cta -mt-2">{erros.consentimento}</p>}
-
-        {status === 'idle' && (
-          <Button type="submit" block>Enviar mensagem</Button>
-        )}
-        {status === 'sending' && (
-          <div className="text-center py-3.5 rounded-pill bg-creme-escuro text-marrom-label text-sm font-semibold">
-            Enviando mensagem…
-          </div>
-        )}
-        {status === 'success' && (
-          <div className="text-center px-4 py-3.5 rounded-md bg-[#EFE8D6] border border-dourado-escuro text-marrom-2 text-[13.5px]">
-            ✓ Mensagem enviada! Retornamos em breve.
-          </div>
-        )}
-        {status === 'error' && (
           <div>
-            <div className="text-center px-4 py-3.5 rounded-md bg-[#F6E2D8] border border-laranja-cta text-laranja-cta text-[13.5px] mb-2.5">
-              Algo deu errado. Tente novamente ou chama no WhatsApp.
-            </div>
-            <div className="flex flex-col gap-2">
-              <Button type="button" variant="outline" block onClick={() => setStatus('idle')}>
-                Tentar de novo
-              </Button>
-              <Button href={whatsappUrl('Oi! Tentei o formulário do site e quero falar com a GueZ 🐝')} variant="gold" block>
-                Chamar no WhatsApp
-              </Button>
-            </div>
+            <label className="flex gap-3 items-start py-1 text-[13px] text-marrom-2 leading-snug">
+              <input
+                type="checkbox"
+                name="consentimento"
+                required
+                className="shrink-0 w-6 h-6"
+                checked={form.consentimento}
+                onChange={set('consentimento')}
+                aria-invalid={Boolean(erros.consentimento)}
+                aria-describedby={erros.consentimento ? 'erro-consentimento' : undefined}
+              />
+              <span>
+                Concordo com o uso dos meus dados para contato, conforme a LGPD (ver{' '}
+                <Link to="/privacidade" target="_blank" className="text-laranja-cta underline underline-offset-2">
+                  Política de Privacidade
+                </Link>
+                ).
+              </span>
+            </label>
+            {erros.consentimento && (
+              <p id="erro-consentimento" className="text-[13px] text-laranja-cta mt-1">{erros.consentimento}</p>
+            )}
           </div>
-        )}
-      </form>
+
+          {status === 'error' && (
+            <div role="alert" className="px-4 py-3.5 rounded-md bg-erro-suave border border-laranja-cta text-marrom text-sm">
+              Não conseguimos enviar sua mensagem. O que você escreveu continua aqui: tente de novo ou
+              escreva para{' '}
+              <a href={`mailto:${SITE.email}`} className="text-laranja-cta underline underline-offset-2">
+                {SITE.email}
+              </a>
+              .
+            </div>
+          )}
+
+          <Button type="submit" block disabled={status === 'sending'}>
+            {status === 'sending' ? 'Enviando mensagem…' : status === 'error' ? 'Tentar de novo' : 'Enviar mensagem'}
+          </Button>
+        </form>
+      )}
     </div>
   )
 }
 
 function Field({ label, erro, children }) {
+  const id = useId()
+  const erroId = `${id}-erro`
   return (
     <div>
-      <label className="text-xs text-marrom-2 block mb-1.5">{label}</label>
-      {children}
-      {erro && <p className="text-xs text-laranja-cta mt-1">{erro}</p>}
+      <label htmlFor={id} className="text-[13px] text-marrom-2 block mb-1.5">{label}</label>
+      {children({ id, 'aria-invalid': Boolean(erro), 'aria-describedby': erro ? erroId : undefined })}
+      {erro && <p id={erroId} className="text-[13px] text-laranja-cta mt-1">{erro}</p>}
     </div>
   )
 }

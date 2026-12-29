@@ -11,23 +11,23 @@ export default function Footer() {
           <p className="text-[13.5px] leading-relaxed text-creme-rodape">{SITE.tagline}</p>
         </div>
 
-        <nav className="flex flex-col gap-2 text-sm">
+        <nav aria-label="Rodapé" className="flex flex-col text-sm">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className="text-creme-sobre-escuro no-underline hover:text-dourado">
+            <Link key={n.to} to={n.to} className="inline-flex items-center min-h-11 md:min-h-8 text-creme-sobre-escuro no-underline hover:text-dourado">
               {n.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex flex-col gap-1 text-[13px] text-creme-rodape">
-          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-creme-rodape no-underline hover:text-dourado">
+        <div className="flex flex-col text-sm text-creme-rodape">
+          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 md:min-h-8 text-creme-rodape no-underline hover:text-dourado">
             @{SITE.instagram}
           </a>
-          <a href={`mailto:${SITE.email}`} className="text-creme-rodape no-underline hover:text-dourado">
+          <a href={`mailto:${SITE.email}`} className="inline-flex items-center min-h-11 md:min-h-8 text-creme-rodape no-underline hover:text-dourado">
             {SITE.email}
           </a>
-          <span>{SITE.local}</span>
-          <Link to="/privacidade" className="text-dourado no-underline mt-1.5">
+          <span className="inline-flex items-center min-h-11 md:min-h-8">{SITE.local}</span>
+          <Link to="/privacidade" className="inline-flex items-center min-h-11 md:min-h-8 text-dourado no-underline hover:underline">
             Política de Privacidade
           </Link>
         </div>

@@ -11,14 +11,16 @@ export default {
         'creme-escuro': '#EAD9B8', // fundo alternativo / blocos suaves
         dourado: '#D6A24A',      // secundária (selos, ícones, CTA sobre escuro)
         'dourado-escuro': '#B5822F',
+        'dourado-claro': '#E2B563', // hover do botão dourado
         'laranja-marca': '#C24E2C',
         'laranja-cta': '#A83E1D',       // botões sólidos (contraste AA)
         'laranja-cta-hover': '#8F3316',
         marrom: '#3B2A1D',       // texto principal / fundo escuro
         'marrom-2': '#6B5642',   // texto secundário
-        'marrom-label': '#8A6F4E', // eyebrows, legendas
+        'marrom-label': '#7A6042', // legendas, metadados (contraste AA)
         'creme-sobre-escuro': '#E7D9BE', // texto sobre fundo marrom
         'creme-rodape': '#C9B695',
+        'erro-suave': '#F6E2D8',  // fundo da mensagem de erro
         linha: '#DCC9A3',        // bordas / divisores
       },
       fontFamily: {

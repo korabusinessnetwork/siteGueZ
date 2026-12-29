@@ -1,15 +1,16 @@
 // Camada de serviço — único ponto que fala com o provedor de formulário (ADR-003).
 // Trocar de provedor mexe SÓ aqui, nunca no componente.
 //
-// Sem VITE_FORM_ENDPOINT configurado, roda em modo simulação (dev): resolve com
-// sucesso após um pequeno atraso. Com o endpoint, faz POST real (Formspree /
+// Sem VITE_FORM_ENDPOINT: em dev simula sucesso após um pequeno atraso; no site
+// publicado falha, para o visitante nunca ver "enviada" numa mensagem que se
+// perdeu. Com o endpoint, faz POST real (Formspree /
 // Web3Forms / Netlify Forms — todos aceitam POST JSON).
 
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT
 
 export async function enviarContato(dados) {
   if (!ENDPOINT) {
-    // Modo simulação — remover quando o provedor estiver configurado.
+    if (!import.meta.env.DEV) throw new Error('Formulário sem provedor configurado')
     console.warn('[enviarContato] VITE_FORM_ENDPOINT não configurado — simulando envio.')
     await new Promise((r) => setTimeout(r, 900))
     return { ok: true, simulado: true }
