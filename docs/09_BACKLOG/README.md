@@ -14,7 +14,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Política de Privacidade.
 - [x] Header fixo + footer + WhatsApp flutuante.
 - [x] Responsivo mobile-first (build React + Vite + Tailwind com os tokens do design).
-- [ ] Ativar o painel do portfólio (passos no ADR-007).
+- [x] Painel do portfólio ativado (ADR-007).
 - [ ] Meta/OG tags por página (base no index.html; título já é por rota; falta descrição e OG).
 - [x] Deploy no Cloudflare (ADR-006).
 

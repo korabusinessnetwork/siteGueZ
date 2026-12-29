@@ -1,5 +1,5 @@
-// Deploy no Cloudflare Workers (arquivos estáticos) — ver ADR-006.
-// Publicar: npm run build && npx wrangler deploy
+// SÓ O SITE, sem o painel: publicar com este arquivo DESLIGA o /admin.
+// O normal é: npm run build && npx wrangler deploy -c wrangler.admin.jsonc (ADR-007)
 {
   "name": "guez",
   "compatibility_date": "2026-12-01",

@@ -33,13 +33,10 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Enquanto não houver mídia no painel, o site mostra os itens de `src/constants/portfolio.js`.
 - `wrangler.admin.jsonc` é a configuração completa; `wrangler.jsonc` publica só o site.
 
-## Ativação (uma vez)
-Feito em 2026-12-29: R2 ativo, bucket `guez-midias`, banco D1 `guez` com a migration
-0001 e `database_id` em `wrangler.admin.jsonc`.
+## Ativação
+Concluída em 2026-12-29: bucket `guez-midias`, banco D1 `guez` (migration 0001) e
+aplicativo "Painel GueZ" no Access, para `/admin` e `/api/admin`.
 
-Falta:
-1. Ativar o Zero Trust (plano Free) no painel do Cloudflare.
-2. No Access, criar um aplicativo self-hosted para `<endereço>/admin` e
-   `<endereço>/api/admin`, com login por código e só o e-mail da GueZ.
-3. Preencher `TEAM_DOMAIN` e `POLICY_AUD` em `wrangler.admin.jsonc`.
-4. `npm run build && npx wrangler deploy -c wrangler.admin.jsonc`.
+Publicar daqui em diante: `npm run build && npx wrangler deploy -c wrangler.admin.jsonc`.
+**Não usar `wrangler.jsonc`**: ele publica só o site e desliga o painel.
+Se o endereço mudar (domínio próprio), incluir o novo no aplicativo do Access.

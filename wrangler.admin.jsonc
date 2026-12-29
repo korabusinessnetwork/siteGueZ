@@ -1,4 +1,4 @@
-// Site + admin do portfólio (ADR-007). Exige os passos de ativação do ADR.
+// Site + admin do portfólio (ADR-007). Configuração de produção.
 {
   "name": "guez",
   "main": "worker/index.js",
@@ -17,10 +17,10 @@
       "migrations_dir": "worker/migrations"
     }
   ],
-  // Vazios = admin fechado. TEAM_DOMAIN: https://<time>.cloudflareaccess.com
+  // Aplicativo "Painel GueZ" no Cloudflare Access. Vazios = admin fechado.
   "vars": {
     "ADMIN_EMAILS": "guezagenciamkt@gmail.com",
-    "TEAM_DOMAIN": "",
-    "POLICY_AUD": ""
+    "TEAM_DOMAIN": "https://polished-sky-af04.cloudflareaccess.com",
+    "POLICY_AUD": "22cf7c9d27700e714ce0ff9fee505a67e65f3dff683141830e9e9f857b2e7f9b"
   }
 }
