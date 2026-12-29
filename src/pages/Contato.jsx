@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { FaCheck } from 'react-icons/fa6'
+import Atendimento from '../components/Atendimento.jsx'
 import Button from '../components/Button.jsx'
 import { SITE } from '../constants/site.js'
 import { enviarContato } from '../lib/enviarContato.js'
@@ -77,6 +78,7 @@ export default function Contato() {
         <div className="flex items-center gap-1.5 min-h-11 md:min-h-8">
           <b className="text-laranja-cta">Onde</b> {SITE.local}
         </div>
+        <Atendimento />
       </div>
 
       {/* Formulário */}

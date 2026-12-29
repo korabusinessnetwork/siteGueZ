@@ -45,6 +45,7 @@ export default {
         }
         return await admin(request, env, url)
       }
+      if (pathname.startsWith('/videos/') && (method === 'GET' || method === 'HEAD')) return await servirVideoDoSite(request, env)
       if (/^\/(api|midia)\//.test(pathname)) return erro('Não encontrado.', 404)
       // Páginas do site pedidas por robôs e prévias de link, que não mandam os
       // cabeçalhos de navegação: sem isto receberiam 404.
@@ -222,4 +223,34 @@ async function servirMidia(request, env, id) {
   }
   headers.set('Content-Length', String(tamanho))
   return new Response(request.method === 'HEAD' ? null : obj.body, { status, headers })
+}
+
+// Vídeos de public/videos. Os arquivos estáticos ignoram o pedido de trechos
+// (Range), e sem isso o iPhone não toca. São poucos e pequenos: cabem na memória.
+async function servirVideoDoSite(request, env) {
+  const resp = await env.ASSETS.fetch(new Request(request.url))
+  if (!resp.headers.get('Content-Type')?.startsWith('video/')) return erro('Não encontrado.', 404)
+  const dados = await resp.arrayBuffer()
+  const total = dados.byteLength
+  const headers = new Headers({
+    'Content-Type': resp.headers.get('Content-Type'),
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=86400',
+    'X-Content-Type-Options': 'nosniff',
+  })
+  const corpo = (parte) => (request.method === 'HEAD' ? null : parte)
+
+  const [, de, ate] = request.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/) ?? []
+  if (!de && !ate) {
+    headers.set('Content-Length', String(total))
+    return new Response(corpo(dados), { headers })
+  }
+  const inicio = de ? Number(de) : Math.max(0, total - Number(ate))
+  const fim = de && ate ? Math.min(Number(ate), total - 1) : total - 1
+  if (inicio > fim) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}` } })
+  }
+  headers.set('Content-Range', `bytes ${inicio}-${fim}/${total}`)
+  headers.set('Content-Length', String(fim - inicio + 1))
+  return new Response(corpo(dados.slice(inicio, fim + 1)), { status: 206, headers })
 }

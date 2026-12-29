@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import Button from '../components/Button.jsx'
 import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
-import { filtrosComItens } from '../constants/portfolio.js'
+import { filtrosComItens, videosParaReels } from '../constants/portfolio.js'
 import { usePortfolio } from '../hooks/usePortfolio.js'
 
 export default function Portfolio() {
   const [filtro, setFiltro] = useState('todos')
   const itens = usePortfolio()
   const filtros = filtrosComItens(itens)
+  const reels = videosParaReels(itens)
   const visiveis = filtro === 'todos' ? itens : itens.filter((i) => i.cat === filtro)
 
   return (
@@ -18,6 +19,13 @@ export default function Portfolio() {
       <p className="text-sm md:text-base text-marrom-2 max-w-2xl">
         Cases de real time, social media, foto e vídeo, sempre com a marca no centro.
       </p>
+
+      {reels.length > 0 && (
+        <section className="mt-7">
+          <h2 className="font-display text-[21px] md:text-[26px] leading-snug mb-3">Para assistir</h2>
+          <GaleriaPortfolio modo="reels" rotulo="Vídeos" itens={reels} />
+        </section>
+      )}
 
       {/* FILTROS */}
       {filtros.length > 0 && (

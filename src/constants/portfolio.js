@@ -38,6 +38,13 @@ export const cardsDaHome = (itens, nomes) =>
 // Portfólio completo: página inicial primeiro, avulsos depois.
 export const montarPortfolio = (itens, nomes) => [...cardsDaHome(itens, nomes), ...itens.filter((i) => !i.vaga)]
 
+// Vídeos da faixa estilo reels, que só aparece quando há o bastante para arrastar.
+export const MINIMO_REELS = 5
+export function videosParaReels(itens) {
+  const videos = itens.filter((i) => i.midia?.kind === 'file')
+  return videos.length >= MINIMO_REELS ? videos : []
+}
+
 // Só os filtros que têm algum trabalho; com menos de dois, não há o que filtrar.
 export function filtrosComItens(itens) {
   const uteis = FILTROS.filter((f) => f.id === 'todos' || itens.some((i) => i.cat === f.id))

@@ -85,7 +85,7 @@ export default function MidiaModal({ item, posicao, total, onAnterior, onProximo
           {!previa && (
             <Button
               to="/contato"
-              state={{ mensagem: `Vi "${item.titulo}" no portfólio e quero um conteúdo assim.` }}
+              state={{ mensagem: item.mensagem ?? `Vi "${item.titulo}" no portfólio e quero um conteúdo assim.` }}
               variant="gold"
               className="baixa:hidden"
             >

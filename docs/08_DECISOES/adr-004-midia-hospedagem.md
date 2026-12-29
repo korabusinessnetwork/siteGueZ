@@ -34,6 +34,9 @@ banco** — o conteúdo é conhecido em build.
    com `guez.vercel.app` (grátis). Domínio próprio `guez.com.br` é **o único item
    pago**: registro em registro.br (~R$40/ano) — a Vercel só aponta para ele.
 
+**Nota (2026-12-29):** o Cloudflare entrega arquivos estáticos sem suporte a trechos
+(Range), que o iPhone exige para tocar vídeo. Por isso `/videos/*` passa pelo Worker.
+
 ## Alternativas consideradas
 - **Banco grátis com storage para os vídeos:** inviável (limite de storage baixo,
   vídeo pesado, banda). Descartado.

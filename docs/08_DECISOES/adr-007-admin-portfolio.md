@@ -38,7 +38,8 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - **Avulsos:** `vaga` vazia; aparecem só no portfólio completo.
 - A foto é reduzida no navegador (até 2000 px, WebP) antes de subir.
 - `destaque` ficou na tabela sem uso, para a troca de versão não derrubar o site.
-- Publicar esta versão: aplicar a migration 0003 **antes** do deploy.
+- Os nomes dos espaços ficam na tabela `vagas` e mudam no painel (Mudar nomes). Se o
+  espaço tem mídia, o título dela muda junto. Migration 0004, **antes** do deploy.
 
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.

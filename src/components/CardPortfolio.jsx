@@ -1,11 +1,9 @@
 import { FaPlay } from 'react-icons/fa6'
 import ImagePlaceholder from './ImagePlaceholder.jsx'
 
-const PROPORCAO = 'aspect-[4/5]' // a maior parte do conteúdo é vertical
-
-function Capa({ item }) {
+function Capa({ item, proporcao }) {
   const { midia } = item
-  const cls = `block w-full object-cover bg-creme-escuro transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03] ${PROPORCAO}`
+  const cls = `block w-full object-cover bg-creme-escuro transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03] ${proporcao}`
   const imagem = midia?.kind === 'foto' ? midia.src : midia?.capa
   if (imagem) return <img src={imagem} alt="" loading="lazy" className={cls} />
   if (midia?.kind === 'file') {
@@ -18,12 +16,13 @@ function Capa({ item }) {
       marca
       bordered={false}
       rounded="rounded-none"
-      className={`w-full ${PROPORCAO}`}
+      className={`w-full ${proporcao}`}
     />
   )
 }
 
-export default function CardPortfolio({ item, onAbrir, titulo: Titulo = 'h3' }) {
+export default function CardPortfolio({ item, onAbrir, emPe = false, titulo: Titulo = 'h3' }) {
+  const proporcao = emPe ? 'aspect-[9/16]' : 'aspect-[4/5]' // a maior parte do conteúdo é vertical
   const { midia } = item
   const ehVideo = midia && midia.kind !== 'foto'
   return (
@@ -36,10 +35,10 @@ export default function CardPortfolio({ item, onAbrir, titulo: Titulo = 'h3' }) 
             aria-label={`${ehVideo ? 'Assistir' : 'Ver foto'}: ${item.titulo}`}
             className="block w-full focus-visible:outline-offset-[-2px]"
           >
-            <Capa item={item} />
+            <Capa item={item} proporcao={proporcao} />
           </button>
         ) : (
-          <Capa item={item} />
+          <Capa item={item} proporcao={proporcao} />
         )}
         {ehVideo && (
           <span className="pointer-events-none absolute bottom-2.5 right-2.5 grid place-items-center w-11 h-11 rounded-full bg-laranja-cta">

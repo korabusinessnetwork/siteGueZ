@@ -21,6 +21,10 @@
 
 ---
 
+> **Ordem atual da Home (2026-12-29):** topo com vídeo, cases em destaque (arrastar no
+> celular) e Instagram, quem é, serviços, real time, depoimentos, contato. No portfólio,
+> a faixa "Para assistir" aparece com 5 vídeos ou mais. Carrossel nunca anda sozinho.
+
 ## Página: Home (`/`) — long-scroll
 1. **Hero** — storytelling + convite.
    - Headline âncora: *"Toda marca tem uma história que merece ser contada de verdade."*

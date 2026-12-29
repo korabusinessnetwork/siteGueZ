@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CASES_DESTAQUE, cardsDaHome, filtrosComItens, montarPortfolio, montarVagas } from './portfolio.js'
+import { CASES_DESTAQUE, cardsDaHome, filtrosComItens, montarPortfolio, montarVagas, videosParaReels } from './portfolio.js'
 
 const item = (titulo, vaga = null, cat = 'foto') => ({ id: titulo, titulo, vaga, cat })
 const titulos = (itens) => itens.map((i) => i.titulo)
@@ -26,6 +26,13 @@ describe('página inicial', () => {
 
 it('no portfólio completo, avulsos vêm depois', () => {
   expect(titulos(montarPortfolio([item('Avulso'), item('X', 1)]))).toEqual(['X', 'Bynice Modas', 'Escola Fernanda Carvalho', 'Abitar Home', 'Avulso'])
+})
+
+it('faixa de reels só aparece com 5 vídeos ou mais, e só com vídeos', () => {
+  const video = (i) => ({ ...item(`V${i}`), midia: { kind: 'file' } })
+  const foto = { ...item('F'), midia: { kind: 'foto' } }
+  expect(videosParaReels([1, 2, 3, 4].map(video).concat(foto))).toEqual([])
+  expect(videosParaReels([1, 2, 3, 4, 5].map(video).concat(foto, item('vazio')))).toHaveLength(5)
 })
 
 it('só mostra filtros quando há o que filtrar', () => {

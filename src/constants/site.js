@@ -4,6 +4,9 @@ export const SITE = {
   wordmark: 'GueZ.',
   tagline: 'Marketing e mídias sociais boutique, de Novo Hamburgo para o mundo, com histórias contadas de verdade.',
   local: 'Novo Hamburgo / RS',
+  // Aparecem na Home e no Contato só quando preenchidos (dados da GueZ).
+  horario: '', // ex.: 'Segunda a sexta, das 9h às 18h'
+  atende: '', // ex.: 'Novo Hamburgo e Vale do Sinos'
   email: 'guezagenciamkt@gmail.com',
   instagram: 'guez.com.br',
   instagramUrl: 'https://instagram.com/guez.com.br',

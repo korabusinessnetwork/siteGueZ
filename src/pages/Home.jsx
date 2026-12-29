@@ -1,15 +1,19 @@
 import { useState } from 'react'
-import { FaArrowRight } from 'react-icons/fa6'
+import { FaArrowRight, FaInstagram } from 'react-icons/fa6'
 import { Link, useNavigate } from 'react-router-dom'
+import Atendimento from '../components/Atendimento.jsx'
 import Button from '../components/Button.jsx'
-import ImagePlaceholder from '../components/ImagePlaceholder.jsx'
+import HeroVideo from '../components/HeroVideo.jsx'
 import Retrato from '../components/Retrato.jsx'
 import GaleriaPortfolio from '../components/GaleriaPortfolio.jsx'
 import { DUPLA } from '../constants/dupla.js'
+import { SITE } from '../constants/site.js'
 import { SERVICOS_RESUMO, REAL_TIME_PASSOS } from '../constants/servicos.js'
 import { DEPOIMENTOS } from '../constants/depoimentos.js'
 import { usePortfolio } from '../hooks/usePortfolio.js'
 
+const linkCls =
+  'inline-flex items-center gap-2 min-h-11 text-sm md:text-[14.5px] font-semibold text-laranja-cta no-underline hover:underline'
 const container = 'mx-auto max-w-6xl px-4 md:px-8 lg:px-8'
 
 export default function Home() {
@@ -29,53 +33,36 @@ export default function Home() {
 
   return (
     <>
-      {/* HERO — mobile + tablet (imagem com overlay) */}
-      <section className="lg:hidden relative h-[460px] md:h-[420px]">
-        <ImagePlaceholder
-          label="Imagem de capa em breve"
-          bordered={false}
-          rounded="rounded-none"
-          className="absolute inset-0 h-full w-full"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-marrom via-marrom/80 to-marrom/30" />
-        <div className="absolute inset-x-0 bottom-0 p-5 md:px-10 md:py-9 md:max-w-[520px]">
-          <h1 className="font-display text-[28px] md:text-[34px] leading-tight md:leading-[1.16] text-creme mb-2.5 md:mb-3.5">
+      {/* HERO */}
+      <section className={`${container} pt-7 pb-10 md:py-12 lg:py-14 grid gap-7 md:grid-cols-[1.25fr_1fr] md:gap-10 lg:gap-16 md:items-center`}>
+        <div>
+          <h1 className="font-display text-[30px] md:text-[38px] lg:text-[52px] leading-[1.14] mb-3 lg:mb-5">
             Toda marca tem uma história que merece ser contada de verdade
           </h1>
-          <p className="text-sm md:text-[14.5px] leading-snug md:leading-relaxed text-creme-sobre-escuro mb-4 md:mb-5">
+          <p className="text-[15px] lg:text-[17px] leading-relaxed text-marrom-2 mb-5 lg:mb-8 max-w-[460px]">
             Agência boutique de marketing e social media, com cobertura de eventos em tempo real.
             Novo Hamburgo e Vale do Sinos.
           </p>
-          <div className="flex flex-wrap gap-2.5 md:gap-3">
+          <div className="flex flex-wrap gap-2.5 md:gap-3.5">
             <Button to="/contato">Fale com a gente</Button>
-            <Button to="/servicos" variant="outlineLight">Ver serviços</Button>
+            <Button to="/servicos" variant="outline">Ver serviços</Button>
           </div>
         </div>
+        <HeroVideo className="w-full aspect-[4/5] md:aspect-[9/16] md:max-h-[600px] md:w-auto md:max-w-full md:justify-self-center" />
       </section>
 
-      {/* HERO — desktop (split) */}
-      <section className="hidden lg:grid grid-cols-2 items-stretch">
-        <div className="pl-[max(2rem,calc((100vw-72rem)/2+2rem))] pr-14 py-20 flex flex-col justify-center">
-          <h1 className="font-display text-[52px] leading-[1.12] mb-5">
-            Toda marca tem uma história que merece ser contada de verdade
-          </h1>
-          <p className="text-[17px] leading-relaxed text-marrom-2 mb-8 max-w-[460px]">
-            Agência boutique de marketing e social media, com cobertura de eventos em tempo real.
-            Novo Hamburgo e Vale do Sinos.
-          </p>
-          <div className="flex gap-3.5">
-            <Button to="/contato" size="lg">Fale com a gente</Button>
-            <Button to="/servicos" variant="outline" size="lg">Ver serviços</Button>
-          </div>
+      {/* CASES */}
+      <section className={`${container} pb-4 md:pb-6`}>
+        <h2 className="font-display text-[21px] md:text-[26px] lg:text-[30px] leading-snug mb-3 md:mb-5">Cases em destaque</h2>
+        <GaleriaPortfolio modo="cases" rotulo="Cases em destaque" itens={destaques} />
+        <div className="flex flex-wrap items-center gap-x-7">
+          <Link to="/portfolio" className={linkCls}>
+            Ver portfólio completo <FaArrowRight size={12} aria-hidden="true" />
+          </Link>
+          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
+            <FaInstagram size={17} aria-hidden="true" /> {`@${SITE.instagram} no Instagram`}
+          </a>
         </div>
-        <ImagePlaceholder
-          label="Imagem de capa em breve"
-          marca
-          marcaClassName="h-24 xl:h-28"
-          bordered={false}
-          rounded="rounded-none"
-          className="min-h-[520px]"
-        />
       </section>
 
       {/* QUEM É */}
@@ -144,15 +131,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PORTFÓLIO DESTAQUE */}
-      <section className={`${container} pb-10 md:pb-12 lg:pb-16`}>
-        <h2 className="font-display text-[21px] md:text-[26px] lg:text-[30px] leading-snug mb-3 md:mb-5">Cases em destaque</h2>
-        <GaleriaPortfolio itens={destaques} className="grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4 lg:gap-5" />
-        <Link to="/portfolio" className="inline-flex items-center gap-2 min-h-11 mt-2 md:mt-4 text-sm md:text-[14.5px] font-semibold text-laranja-cta no-underline hover:underline">
-          Ver portfólio completo <FaArrowRight size={12} aria-hidden="true" />
-        </Link>
-      </section>
-
       {/* DEPOIMENTOS */}
       <section className={`${container} pb-10 md:pb-12 lg:pb-16`}>
         <h2 className="font-display text-[21px] md:text-[26px] lg:text-[30px] leading-snug mb-3 md:mb-5">Quem já contou a história com a gente</h2>
@@ -176,6 +154,7 @@ export default function Home() {
             <p className="text-sm md:text-[15px] text-creme-sobre-escuro mb-4 md:mb-0">
               Deixa seu contato que a gente te chama em até 1 dia útil.
             </p>
+            <Atendimento className="text-creme-sobre-escuro mb-4 md:mb-0 md:mt-3" />
           </div>
           <form onSubmit={continuarContato} className="flex flex-col lg:flex-row gap-2.5 lg:gap-3">
             <input

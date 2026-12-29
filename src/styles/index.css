@@ -83,3 +83,11 @@
     animation: none;
   }
 }
+
+/* Carrossel: a barra de rolagem some porque o próximo cartão aparece pela metade */
+.faixa {
+  scrollbar-width: none;
+}
+.faixa::-webkit-scrollbar {
+  display: none;
+}
