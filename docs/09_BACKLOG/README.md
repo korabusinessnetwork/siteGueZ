@@ -17,9 +17,9 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Painel do portfólio ativado (ADR-007).
 - [x] Painel com Página inicial e Avulsos publicado (2026-12-29). A tabela
       `midias_copia_20261229` no D1 guarda os dados de antes; apagar quando não precisar mais.
-- [ ] Publicar: nomes dos espaços no painel (migration 0004) e Home nova (vídeo no
-      topo, cases em carrossel, Instagram, faixa de vídeos). Pronto na branch.
-- [ ] Preencher `horario` e `atende` em `src/constants/site.js` (dados da GueZ).
+- [x] Nomes dos espaços no cartão e Home nova publicados (2026-12-29, migration 0004).
+      Cópia dos dados de antes em `midias_copia_20261229b`.
+- [x] Horário e cidades ficam fora do site: a GueZ trabalha sob demanda.
 - [ ] Painel, próximos: várias fotos por envio, lixeira, escolher capa do vídeo, editar
       capa da Home, fotos da dupla e depoimentos, várias fotos por case.
 - [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.
