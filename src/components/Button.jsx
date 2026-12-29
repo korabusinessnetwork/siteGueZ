@@ -25,7 +25,7 @@ export default function Button({
   ...rest
 }) {
   const display = block ? 'block w-full text-center' : 'inline-block text-center'
-  const cls = `${display} rounded-pill font-semibold text-balance transition-colors no-underline disabled:opacity-70 disabled:cursor-wait ${SIZES[size]} ${VARIANTS[variant]} ${className}`
+  const cls = `${display} rounded-pill font-semibold text-balance transition no-underline active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-70 disabled:cursor-wait ${SIZES[size]} ${VARIANTS[variant]} ${className}`
   if (href) {
     return (
       <a href={href} className={cls} {...rest}>

@@ -36,3 +36,50 @@
     }
   }
 }
+
+/* Troca de página e abertura do player (src/lib/transicao.js) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes entrar {
+  from {
+    opacity: 0;
+  }
+}
+@supports not (view-transition-name: none) {
+  main > *,
+  .tela-carregando {
+    animation: entrar 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+/* Loading entre páginas: o logo se revela e a linha completa junto com o tempo */
+@keyframes revelar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes completar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.carregando-logo {
+  animation: revelar calc(var(--duracao) * 0.6) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.carregando-linha {
+  animation: completar var(--duracao) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 120ms;
+  }
+  .carregando-logo {
+    animation: none;
+  }
+}

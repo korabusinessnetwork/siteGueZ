@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CardPortfolio from './CardPortfolio.jsx'
 import MidiaModal from './MidiaModal.jsx'
+import { comTransicao } from '../lib/transicao.js'
 
 // Grade de cards + player. No player, anterior/próximo percorre só o que tem mídia.
 export default function GaleriaPortfolio({ itens, className = '', titulo }) {
@@ -12,7 +13,7 @@ export default function GaleriaPortfolio({ itens, className = '', titulo }) {
     <>
       <div className={`grid items-start ${className}`}>
         {itens.map((item) => (
-          <CardPortfolio key={item.id} item={item} titulo={titulo} onAbrir={() => setAberto(item.id)} />
+          <CardPortfolio key={item.id} item={item} titulo={titulo} onAbrir={() => comTransicao(() => setAberto(item.id))} />
         ))}
       </div>
       {indice >= 0 && (
@@ -22,7 +23,7 @@ export default function GaleriaPortfolio({ itens, className = '', titulo }) {
           total={comMidia.length}
           onAnterior={indice > 0 ? () => setAberto(comMidia[indice - 1].id) : null}
           onProximo={indice < comMidia.length - 1 ? () => setAberto(comMidia[indice + 1].id) : null}
-          onClose={() => setAberto(null)}
+          onClose={() => comTransicao(() => setAberto(null))}
         />
       )}
     </>
