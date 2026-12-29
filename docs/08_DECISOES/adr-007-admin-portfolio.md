@@ -27,7 +27,7 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Total: o painel para em 9 GB, abaixo dos 10 GB grátis do R2, para não gerar cobrança.
 - Formatos: JPG, PNG, WebP, AVIF, MP4 e WebM. MOV fica de fora porque muitos
   navegadores não tocam.
-- Vídeo em HEVC (padrão do iPhone) é recusado no envio: não abre em muitos aparelhos.
+- Vídeo em HEVC (padrão do iPhone) não abre em muitos aparelhos: é convertido no envio (ver Conferência de vídeo).
 - Cada vídeo ganha uma capa JPEG, gerada no navegador de quem envia (`<id>-capa` no R2).
   Vídeo sem capa ganha uma quando o painel é aberto.
 
