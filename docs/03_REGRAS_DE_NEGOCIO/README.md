@@ -94,6 +94,7 @@
 - Fidelidade à marca: estética craft/terrosa, abelha, tom caloroso (`02_DESIGN_SYSTEM/`).
 - Cor/fonte/logo sempre via tokens — nada hardcodado.
 - Vídeo com `poster` + lazy-load; foto em formato moderno (WebP/AVIF).
+- Textos do site sem travessão: usar vírgula.
 - Toda seção tem CTA ou leva à próxima. Local: reforçar Novo Hamburgo/Vale do Sinos (SEO local).
 
 ## Ligações

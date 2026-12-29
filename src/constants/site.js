@@ -2,13 +2,13 @@
 export const SITE = {
   nome: 'GueZ',
   wordmark: 'GueZ.',
-  tagline: 'Marketing e mídias sociais boutique, de Novo Hamburgo para o mundo — histórias contadas de verdade.',
+  tagline: 'Marketing e mídias sociais boutique, de Novo Hamburgo para o mundo, com histórias contadas de verdade.',
   local: 'Novo Hamburgo / RS',
   email: 'guezagenciamkt@gmail.com',
   instagram: 'guez.com.br',
   instagramUrl: 'https://instagram.com/guez.com.br',
-  // Número real a definir (placeholder). Pode vir de VITE_WHATSAPP.
-  whatsapp: import.meta.env.VITE_WHATSAPP || '5551999999999',
+  // Pode ser trocado no build por VITE_WHATSAPP.
+  whatsapp: import.meta.env.VITE_WHATSAPP || '5551985908910',
 }
 
 export const whatsappUrl = (msg) =>
@@ -21,7 +21,7 @@ export const NAV = [
   { to: '/contato', label: 'Contato' },
 ]
 
-const TITULO_PADRAO = 'GueZ | Marketing e Social Media — Novo Hamburgo/RS'
+const TITULO_PADRAO = 'GueZ | Marketing e Social Media, Novo Hamburgo/RS'
 const TITULOS = {
   '/': TITULO_PADRAO,
   '/servicos': 'Serviços | GueZ',

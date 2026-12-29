@@ -62,7 +62,7 @@ export default function Contato() {
         Vamos contar essa história?
       </h1>
       <p className="text-sm md:text-base text-marrom-2">
-        Conta pra gente sobre a sua marca e o seu evento — respondemos rapidinho.
+        Conta pra gente sobre a sua marca e o seu evento, que a gente responde rapidinho.
       </p>
 
       {/* Canais diretos */}

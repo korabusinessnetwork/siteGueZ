@@ -9,7 +9,7 @@ export default function Servicos() {
         Planos, real time e trabalhos avulsos
       </h1>
       <p className="text-sm md:text-base text-marrom-2 max-w-2xl">
-        Escolha o formato que combina com o momento da sua marca — sempre com storytelling no centro.
+        Escolha o formato que combina com o momento da sua marca, sempre com storytelling no centro.
       </p>
 
       {/* PLANOS */}
@@ -51,7 +51,7 @@ export default function Servicos() {
         </h2>
         <p className="text-sm md:text-[15px] text-creme-sobre-escuro max-w-2xl mb-5">
           Fotografamos e filmamos o seu evento e entregamos conteúdo editado ainda durante a
-          festa — para quem não quer esperar até o dia seguinte.
+          festa, para quem não quer esperar até o dia seguinte.
         </p>
         <div className="flex flex-col md:flex-row md:gap-5 lg:gap-8 gap-3">
           {REAL_TIME_PASSOS.map((p, i) => (

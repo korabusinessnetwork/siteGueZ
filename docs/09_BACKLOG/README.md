@@ -44,7 +44,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [ ] **Fotos/vídeos reais** — reel do hero, retratos de Lucy e Érica, stills de
       eventos/real time, cases Casa Coffee Colab e H.Maria Joias. (Hoje: placeholders.)
 - [ ] **Preços dos planos** Light/Basic/Plus (ou manter "Investimento sob consulta").
-- [ ] **Número de WhatsApp** real (placeholder: 5551999999999).
+- [x] **Número de WhatsApp** real em `src/constants/site.js`.
 - [ ] **Depoimentos** — confirmar com a Casa Coffee Colab e a H.Maria Joias se as frases
       em `src/constants/depoimentos.js` são reais e autorizadas.
 - [ ] Confirmar tipografia: **Georgia + Work Sans** (ou Arial p/ zero web-font).

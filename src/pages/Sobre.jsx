@@ -8,9 +8,9 @@ const DUPLA = [
 
 const PROCESSO = [
   { t: 'Conversa e briefing', d: 'A gente escuta sua marca, seu momento e o que você quer contar.' },
-  { t: 'Roteiro e estratégia', d: 'Planejamos o conteúdo com storytelling no centro — nada genérico.' },
+  { t: 'Roteiro e estratégia', d: 'Planejamos o conteúdo com storytelling no centro, nada genérico.' },
   { t: 'Captação', d: 'Foto e vídeo com olhar autoral; em eventos, capturando ao vivo.' },
-  { t: 'Entrega', d: 'Conteúdo pronto pra publicar — e no real time, ainda durante o evento.' },
+  { t: 'Entrega', d: 'Conteúdo pronto pra publicar, e no real time, ainda durante o evento.' },
 ]
 
 export default function Sobre() {
@@ -20,7 +20,7 @@ export default function Sobre() {
         Duas mulheres, uma marca feita de histórias
       </h1>
       <p className="text-sm md:text-[17px] leading-relaxed text-marrom-2 max-w-2xl">
-        A GueZ nasceu de um sonho: o de contar a história de cada marca de verdade — não só bonita,
+        A GueZ nasceu de um sonho: o de contar a história de cada marca de verdade, não só bonita,
         mas com alma e propósito. Somos um estúdio boutique de marketing e social media de Novo
         Hamburgo, no Vale do Sinos, e trabalhamos de perto, em baixa escala, com atenção real.
       </p>

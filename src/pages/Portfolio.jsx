@@ -26,7 +26,7 @@ export default function Portfolio() {
         Histórias que já contamos
       </h1>
       <p className="text-sm md:text-base text-marrom-2 max-w-2xl">
-        Cases de real time, social media, foto e vídeo — sempre com a marca no centro.
+        Cases de real time, social media, foto e vídeo, sempre com a marca no centro.
       </p>
 
       {/* FILTROS */}

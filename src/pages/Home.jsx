@@ -82,7 +82,7 @@ export default function Home() {
             Somos a Lucy e a Érica: storytelling, marketing e fotografia, de perto e com alma.
           </h2>
           <p className="hidden md:block text-[14.5px] lg:text-[15px] leading-relaxed text-marrom-2 max-w-[480px]">
-            Trabalho autoral e de baixa escala — cada marca que atendemos recebe atenção de
+            Trabalho autoral e de baixa escala, em que cada marca que atendemos recebe atenção de
             verdade, do roteiro à entrega.
           </p>
         </div>
