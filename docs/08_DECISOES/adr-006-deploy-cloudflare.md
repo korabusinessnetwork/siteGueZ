@@ -17,6 +17,7 @@ single-page-application`), para as páginas internas abrirem direto pelo endere�
 
 ## Consequências
 - O deploy é manual (`npm run build && npx wrangler deploy`); push não publica.
-- `VITE_FORM_ENDPOINT` e `VITE_WHATSAPP` entram **no build**, não no painel.
+- `VITE_WEB3FORMS_KEY` entra **no build** (`.env.local`, fora do repositório). Publicar
+  sem ela desliga o formulário. A chave é pública e pode ser relida no JS do site no ar.
 - Endereço inexistente mostra a página "não encontrada", mas com status HTTP 200.
 - O domínio próprio, quando registrado, será conectado no Cloudflare.

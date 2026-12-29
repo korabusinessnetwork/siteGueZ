@@ -50,7 +50,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [ ] Confirmar tipografia: **Georgia + Work Sans** (ou Arial p/ zero web-font).
 
 ## Decisões pendentes (não bloqueiam o build)
-- ~~Serviço de formulário~~ — Web3Forms. Falta a chave, criada com o e-mail da GueZ.
+- ~~Serviço de formulário~~ — Web3Forms, chave recebida e ligada no site publicado.
 - ~~Plataforma de embed de vídeo~~ — resolvido: lightbox toca **dentro do site**
   (`src/lib/videoEmbed.js`) via arquivo próprio `.mp4` (`<video>` nativo), YouTube ou
   Vimeo. **Instagram foi descartado**: o embed do IG não toca inline, redireciona pra
