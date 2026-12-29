@@ -21,7 +21,7 @@
 
 ---
 
-> **Ordem atual da Home (2026-12-29):** topo com vídeo (o som liga e desliga no próprio quadro), cases em destaque (arrastar no
+> **Ordem atual da Home (2026-12-29):** topo com vídeo (o ícone liga o som no próprio quadro; tocar no vídeo oferece tela cheia), cases em destaque (arrastar no
 > celular) e Instagram, quem é, serviços, real time, depoimentos, contato. No portfólio,
 > a faixa "Para assistir" aparece com 5 vídeos ou mais. Carrossel nunca anda sozinho.
 
