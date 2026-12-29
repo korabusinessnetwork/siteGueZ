@@ -40,7 +40,10 @@ export default {
         }
         return await admin(request, env, url)
       }
-      return erro('Não encontrado.', 404)
+      if (/^\/(api|midia)\//.test(pathname)) return erro('Não encontrado.', 404)
+      // Páginas do site pedidas por robôs e prévias de link, que não mandam os
+      // cabeçalhos de navegação: sem isto receberiam 404.
+      return await env.ASSETS.fetch(request)
     } catch (e) {
       console.error('erro na api', method, pathname, e?.message)
       return erro('Algo deu errado. Tente de novo.', 500)
