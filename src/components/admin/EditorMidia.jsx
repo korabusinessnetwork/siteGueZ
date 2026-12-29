@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import Button from '../Button.jsx'
+import Barra from './Barra.jsx'
 import CardPortfolio from '../CardPortfolio.jsx'
 import MidiaModal from '../MidiaModal.jsx'
 import CamposMidia from './CamposMidia.jsx'
+import Convertendo from './Convertendo.jsx'
 import EscolherArquivo from './EscolherArquivo.jsx'
 import Janela from './Janela.jsx'
-import { TIPOS_ACEITOS, erroDoArquivo, erroDosDados, pareceVideo } from '../../constants/midia.js'
+import { SEM_SOM, TIPOS_ACEITOS, erroDoArquivo, erroDosDados, pareceVideo } from '../../constants/midia.js'
 import { useAvisoAoSair } from '../../hooks/useAvisoAoSair.js'
+import { usePreparoDeVideo } from '../../hooks/usePreparoDeVideo.js'
 import { VideoNaoAbre, conferirVideo, gerarCapa } from '../../lib/capaVideo.js'
 import { emTamanho, reduzirFoto } from '../../lib/prepararFoto.js'
 import { editarMidia, enviarCapa, enviarMidia, excluirMidia, paraCard } from '../../lib/portfolioApi.js'
@@ -17,6 +20,15 @@ const semCapa = (e) => {
   return null
 }
 
+async function prepararMidia(original, opcoes) {
+  const ehVideo = pareceVideo(original)
+  const { arquivo, convertido, semSom } = ehVideo ? await conferirVideo(original, opcoes) : { arquivo: original }
+  const problema = erroDoArquivo({ type: arquivo.type, size: ehVideo ? arquivo.size : 1 })
+  if (problema) throw new Error(problema)
+  if (!ehVideo) return { arquivo: await reduzirFoto(arquivo), capa: null }
+  return { arquivo, convertido, semSom, capa: await gerarCapa(arquivo).catch(semCapa) }
+}
+
 // Janela única do painel: adiciona (sem `item`) ou edita, sempre com a prévia do
 // cartão como o visitante vai ver. Só publica no botão.
 export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onTrocarArquivo, onFechar }) {
@@ -24,8 +36,8 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
   const categoriaRef = useRef(null)
   const arquivoRef = useRef(null)
   const [dados, setDados] = useState(inicial)
-  const [midia, setMidia] = useState(null) // { arquivo, original, url, capa, capaUrl }
-  const [preparando, setPreparando] = useState(false)
+  const [midia, setMidia] = useState(null) // { arquivo, original, url, capa, capaUrl, convertido, semSom }
+  const { preparando, conversao, preparar, cancelar } = usePreparoDeVideo()
   const [progresso, setProgresso] = useState(null) // null = parado
   const [erros, setErros] = useState({}) // { arquivo, titulo, categoria, geral }
   const [pergunta, setPergunta] = useState(null) // 'sair' | 'excluir'
@@ -51,19 +63,14 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
 
   const escolher = async (original) => {
     setErros({})
-    setPreparando(true)
     try {
-      const ehVideo = pareceVideo(original)
-      const pronto = ehVideo ? await conferirVideo(original) : original
-      const problema = erroDoArquivo({ type: pronto.type, size: ehVideo ? pronto.size : 1 })
-      if (problema) throw new Error(problema)
-      const arquivo = ehVideo ? pronto : await reduzirFoto(original)
-      const capa = ehVideo ? await gerarCapa(arquivo).catch(semCapa) : null
-      setMidia({ arquivo, original, capa, url: URL.createObjectURL(arquivo), capaUrl: capa && URL.createObjectURL(capa) })
+      const nova = await preparar((opcoes) => prepararMidia(original, opcoes))
+      if (nova) {
+        const { arquivo, capa } = nova
+        setMidia({ ...nova, original, url: URL.createObjectURL(arquivo), capaUrl: capa && URL.createObjectURL(capa) })
+      }
     } catch (e) {
       setErros({ arquivo: e.message })
-    } finally {
-      setPreparando(false)
     }
   }
 
@@ -114,7 +121,7 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
       url: item?.url ?? midia.url,
       capa: item ? item.capa : midia.capaUrl,
     })
-  const reduziu = midia && midia.arquivo !== midia.original
+  const reduziu = midia && midia.arquivo.size < midia.original.size
 
   return (
     <Janela titulo={item ? 'Editar' : 'Adicionar foto ou vídeo'} onFechar={fechar} ocupado={ocupado}>
@@ -129,6 +136,8 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
                   {tipo === 'video' ? 'Toque para assistir.' : 'Toque para ver inteira.'}
                 </p>
               </div>
+            ) : conversao !== null ? (
+              <Convertendo progresso={conversao} onCancelar={cancelar} />
             ) : (
               <EscolherArquivo onEscolher={escolher} ocupado={preparando} erro={erros.arquivo} inputRef={arquivoRef} />
             )}
@@ -148,9 +157,16 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
               />
               {midia && (
                 <div className="mt-4">
-                  <EscolherArquivo trocar onEscolher={escolher} ocupado={preparando} erro={erros.arquivo} inputRef={arquivoRef} />
+                  {conversao !== null ? (
+                    <Convertendo progresso={conversao} onCancelar={cancelar} />
+                  ) : (
+                    <EscolherArquivo trocar onEscolher={escolher} ocupado={preparando} erro={erros.arquivo} inputRef={arquivoRef} />
+                  )}
+                  {midia.semSom && <p className="text-sm mb-1.5">{SEM_SOM}</p>}
                   <p className="text-[13px] text-marrom-label">
-                    {reduziu
+                    {midia.convertido
+                      ? `Convertido de ${midia.convertido} para abrir em todo celular. Tamanho: ${emTamanho(midia.arquivo.size)}.`
+                      : reduziu
                       ? `Foto reduzida de ${emTamanho(midia.original.size)} para ${emTamanho(midia.arquivo.size)}, para o site abrir rápido.`
                       : `Tamanho: ${emTamanho(midia.arquivo.size)}.`}
                   </p>
@@ -192,7 +208,7 @@ export default function EditorMidia({ item, inicial, itens, nomes, onPronto, onT
             <>
               {ocupado && !item && (
                 <div className="mb-2.5">
-                  <progress value={progresso} max="100" aria-label="Envio do arquivo" className="block w-full accent-laranja-cta" />
+                  <Barra valor={progresso} rotulo="Envio do arquivo" />
                   <p className="text-[13px] text-marrom-2 mt-1">Não feche esta página até terminar.</p>
                 </div>
               )}

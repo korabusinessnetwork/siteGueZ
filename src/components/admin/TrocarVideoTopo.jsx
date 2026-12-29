@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import Button from '../Button.jsx'
+import Barra from './Barra.jsx'
 import HeroVideo from '../HeroVideo.jsx'
 import Janela from './Janela.jsx'
-import { TOPO_PESADO } from '../../constants/midia.js'
+import { SEM_SOM, TOPO_PESADO } from '../../constants/midia.js'
 import { fonteDoTopo } from '../../constants/topo.js'
 import { useAvisoAoSair } from '../../hooks/useAvisoAoSair.js'
 import { trocarTopo } from '../../lib/portfolioApi.js'
@@ -35,7 +36,11 @@ export default function TrocarVideoTopo({ video, apagaAnterior, onPronto, onFech
         <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6 py-5 flex flex-col items-center gap-3">
           <p className="text-sm text-marrom-2">Como fica no celular</p>
           <HeroVideo fonte={fonte} onFalha={() => setErro('Este vídeo parou de abrir. Escolha de novo.')} className="w-60 max-w-full aspect-[4/5] shrink-0" />
-          <p className="text-[13px] text-marrom-label">{`Tamanho: ${emTamanho(video.arquivo.size)}.`}</p>
+          <p className="text-[13px] text-marrom-label text-center">
+            {video.convertido ? `Convertido de ${video.convertido} para abrir em todo celular. ` : ''}
+            {`Tamanho: ${emTamanho(video.arquivo.size)}.`}
+          </p>
+          {video.semSom && <p className="text-sm max-w-sm text-center">{SEM_SOM}</p>}
           {video.arquivo.size > TOPO_PESADO && (
             <p className="text-sm max-w-sm text-center">
               Este vídeo é pesado e pode demorar para abrir no 4G. Exportar em 720p deixa o site mais rápido.
@@ -52,7 +57,7 @@ export default function TrocarVideoTopo({ video, apagaAnterior, onPronto, onFech
           {erro && <p role="alert" className="text-sm text-laranja-cta mb-2.5">{erro}</p>}
           {ocupado && (
             <div className="mb-2.5">
-              <progress value={progresso} max="100" aria-label="Envio do vídeo" className="block w-full accent-laranja-cta" />
+              <Barra valor={progresso} rotulo="Envio do vídeo" />
               <p className="text-[13px] text-marrom-2 mt-1">Não feche esta página até terminar.</p>
             </div>
           )}

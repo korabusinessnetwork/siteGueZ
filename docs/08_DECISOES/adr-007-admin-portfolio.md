@@ -51,8 +51,8 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - A equipe troca pelo painel o vídeo que abre a Home. Tabela `topo` (migration 0006,
   **antes** do deploy), vídeo e capa no R2.
 - MP4 ou MOV em H.264, até 100 MB (limite real do plano grátis: 104.857.600 bytes). Ele
-  toca sozinho para todo visitante, então acima de 30 MB o painel avisa. HEVC é recusado
-  com a explicação de como exportar; o servidor não converte vídeo no plano grátis.
+  toca sozinho para todo visitante, então acima de 30 MB o painel avisa. Outros
+  formatos são convertidos antes do envio (ver abaixo).
 - Sem vídeo enviado, ou se ele não abrir, vale o do código (`src/constants/topo.js`).
   Trocar ou voltar ao original apaga do R2 só o vídeo de topo anterior.
 
@@ -61,6 +61,12 @@ dentro do site, sem mexer em código e, de preferência, de graça.
   de vídeo, não pela extensão nem pelo tipo informado. Só H.264 é aceito; WebM, só no
   portfólio. Antes procurava letras soltas nas pontas do arquivo e recusava MP4 bom.
 - MOV com H.264 vale nas duas áreas e é enviado como MP4.
+- **H.265 e outros formatos são convertidos no navegador de quem envia** (WebCodecs, com
+  a biblioteca `mediabunny`, MPL-2.0, carregada só nessa hora). Sai H.264 em até 720p, 30
+  quadros e 3 Mb/s, com o som AAC copiado sem perda. Entrada de até 500 MB; os limites de
+  95 e 100 MB valem para o resultado. Aparelho que não lê o formato recebe um aviso.
+- Alternativas descartadas: aceitar H.265 como está (não toca para parte dos visitantes)
+  e converter no servidor (pago).
 
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.

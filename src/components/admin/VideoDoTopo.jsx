@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 import Button from '../Button.jsx'
 import BotaoArquivo from './BotaoArquivo.jsx'
+import Convertendo from './Convertendo.jsx'
 import TrocarVideoTopo from './TrocarVideoTopo.jsx'
 import { ESCOLHA_VIDEO } from '../../constants/midia.js'
 import { fonteDoTopo } from '../../constants/topo.js'
+import { usePreparoDeVideo } from '../../hooks/usePreparoDeVideo.js'
 import { prepararVideoTopo } from '../../lib/capaVideo.js'
 import { tirarTopo } from '../../lib/portfolioApi.js'
 
 // Vídeo que abre a página inicial. `topo` = { url, capa }, ou null com o original.
 export default function VideoDoTopo({ topo, onPronto }) {
   const [escolhido, setEscolhido] = useState(null) // { arquivo, capa, url, capaUrl, deitado }
-  const [preparando, setPreparando] = useState(false)
+  const { preparando, conversao, preparar, cancelar } = usePreparoDeVideo()
   const [confirmando, setConfirmando] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState('')
@@ -25,14 +27,11 @@ export default function VideoDoTopo({ topo, onPronto }) {
   const escolher = async (original) => {
     setErro('')
     setConfirmando(false)
-    setPreparando(true)
     try {
-      const pronto = await prepararVideoTopo(original)
-      setEscolhido({ ...pronto, url: URL.createObjectURL(pronto.arquivo), capaUrl: URL.createObjectURL(pronto.capa) })
+      const pronto = await preparar((opcoes) => prepararVideoTopo(original, opcoes))
+      if (pronto) setEscolhido({ ...pronto, url: URL.createObjectURL(pronto.arquivo), capaUrl: URL.createObjectURL(pronto.capa) })
     } catch (e) {
       setErro(e.message)
-    } finally {
-      setPreparando(false)
     }
   }
 
@@ -61,6 +60,8 @@ export default function VideoDoTopo({ topo, onPronto }) {
               <Button type="button" size="sm" block autoFocus variant="outline" disabled={ocupado} onClick={() => setConfirmando(false)}>Manter</Button>
               <Button type="button" size="sm" block disabled={ocupado} onClick={voltar}>Voltar ao original</Button>
             </>
+          ) : conversao !== null ? (
+            <Convertendo progresso={conversao} onCancelar={cancelar} />
           ) : (
             <>
               <BotaoArquivo tipos={ESCOLHA_VIDEO} ocupado={preparando} onEscolher={escolher} aria-describedby="topo-ajuda">
@@ -74,7 +75,7 @@ export default function VideoDoTopo({ topo, onPronto }) {
         </div>
       </div>
       {erro && <p role="alert" className="text-sm text-laranja-cta mt-3 max-w-lg">{erro}</p>}
-      <p id="topo-ajuda" className="text-[13px] text-marrom-label mt-3 max-w-lg">Vídeo em pé, em MP4 ou MOV, até 100 MB. Quanto mais leve, mais rápido o site abre.</p>
+      <p id="topo-ajuda" className="text-[13px] text-marrom-label mt-3 max-w-lg">Vídeo em pé, em MP4 ou MOV, até 100 MB. Vídeo em H.265, comum no iPhone, é convertido aqui antes de enviar. Quanto mais leve, mais rápido o site abre.</p>
       {escolhido && (
         <TrocarVideoTopo
           key={escolhido.url}

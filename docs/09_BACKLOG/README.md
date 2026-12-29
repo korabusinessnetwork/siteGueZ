@@ -23,8 +23,8 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Fotos da dupla no painel (migration 0005), no ar desde 2026-12-29.
 - [x] Política de Privacidade final, com os ajustes aprovados em 2026-12-29.
 - [x] Vídeo do topo no painel (migration 0006), no ar desde 2026-12-29.
-- [ ] Publicar: correção da recusa de MP4 bom no painel. Pronta na branch, sem banco.
-- [ ] Avaliar: converter HEVC para H.264 no próprio navegador, ao enviar.
+- [ ] Publicar: correção da recusa de MP4 bom e conversão de H.265. Pronto na branch, sem banco.
+- [ ] Testar a conversão de H.265 em iPhone e Android de verdade.
 - [ ] Painel, próximos: várias fotos por envio, lixeira, escolher capa do vídeo, editar
       depoimentos, várias fotos por case.
 - [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.
