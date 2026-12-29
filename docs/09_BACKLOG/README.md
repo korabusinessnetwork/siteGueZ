@@ -46,8 +46,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
       vídeos dos 4 cases e dos avulsos (pelo painel). (Hoje: placeholders.)
 - [ ] **Preços dos planos** Light/Basic/Plus (ou manter "Investimento sob consulta").
 - [x] **Número de WhatsApp** real em `src/constants/site.js`.
-- [ ] **Depoimentos** — confirmar com a Casa Coffee Colab e a H.Maria Joias se as frases
-      em `src/constants/depoimentos.js` são reais e autorizadas.
+- [x] **Depoimentos** reais: Beca Malheiros e Prof. Carol (Estúdio Fernanda Carvalho).
 - [ ] Confirmar tipografia: **Georgia + Work Sans** (ou Arial p/ zero web-font).
 
 ## Decisões pendentes (não bloqueiam o build)
