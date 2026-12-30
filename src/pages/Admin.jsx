@@ -42,7 +42,9 @@ export default function Admin() {
   // Vídeos antigos ou cuja capa falhou: tenta gerar uma vez por visita.
   const tentadas = useRef(new Set())
   useEffect(() => {
-    const semCapa = painel?.itens.find((i) => i.tipo === 'video' && !i.capa && !tentadas.current.has(i.id))
+    const semCapa = painel?.itens
+      .flatMap((i) => i.arquivos)
+      .find((a) => a.tipo === 'video' && !a.capa && !tentadas.current.has(a.id))
     if (!semCapa) return
     tentadas.current.add(semCapa.id)
     gerarCapa(semCapa.url)
@@ -131,7 +133,7 @@ export default function Admin() {
             <section aria-labelledby="painel-inicial">
               <h2 id="painel-inicial" className="font-display text-[21px] md:text-2xl">Página inicial</h2>
               <p className="text-sm text-marrom-2 mt-1 mb-4">
-                Os 4 cases da capa do site, nesta ordem. Toque na imagem para colocar ou trocar, e no nome para mudar.
+                Os 4 cases da capa do site, nesta ordem. Toque na imagem para colocar, trocar ou juntar fotos e vídeos, e no nome para mudar.
               </p>
               <ol className="list-none p-0 m-0 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 items-start">
                 {vagas.map(({ vaga, nome, item }) => (
@@ -209,8 +211,11 @@ export default function Admin() {
           itens={painel.itens}
           nomes={painel.nomes}
           onPronto={pronto}
-          onTrocarArquivo={(item) => adicionar({ titulo: item.titulo, categoria: item.categoria, vaga: item.vaga })}
-          onFechar={() => setEditor(null)}
+          onTrocarCard={(item) => adicionar({ titulo: item.titulo, categoria: item.categoria, vaga: item.vaga })}
+          onFechar={(publicouAlgo) => {
+            setEditor(null)
+            if (publicouAlgo) carregar()
+          }}
         />
       )}
     </div>

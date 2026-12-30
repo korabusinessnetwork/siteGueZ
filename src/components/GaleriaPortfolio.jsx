@@ -2,14 +2,16 @@ import { useState } from 'react'
 import CardPortfolio from './CardPortfolio.jsx'
 import Carrossel from './Carrossel.jsx'
 import MidiaModal from './MidiaModal.jsx'
+import { soltarMidias } from '../constants/portfolio.js'
 import { comTransicao } from '../lib/transicao.js'
 
-// Cards + player. Modos: 'grade'; 'cases' (arrastar no celular, 4 lado a lado no
-// computador); 'reels' (vídeos em pé, sempre de arrastar). No player,
-// anterior/próximo percorre só o que tem mídia.
+// Cards + player. Modos: 'grade'; 'cases' (dois a dois no celular, 4 lado a lado no
+// computador; não é faixa de arrastar porque o arrastar é do carrossel de cada card);
+// 'reels' (vídeos em pé, um por card, de arrastar). No player, anterior/próximo percorre
+// todos os arquivos, card por card.
 export default function GaleriaPortfolio({ itens, modo = 'grade', rotulo, className = '', titulo }) {
-  const [aberto, setAberto] = useState(null) // id do item no player
-  const comMidia = itens.filter((i) => i.midia)
+  const [aberto, setAberto] = useState(null) // id da mídia no player
+  const comMidia = soltarMidias(itens)
   const indice = comMidia.findIndex((i) => i.id === aberto)
 
   const cards = itens.map((item) => (
@@ -18,7 +20,8 @@ export default function GaleriaPortfolio({ itens, modo = 'grade', rotulo, classN
       item={item}
       titulo={titulo}
       emPe={modo === 'reels'}
-      onAbrir={() => comTransicao(() => setAberto(item.id))}
+      parado={aberto !== null}
+      onAbrir={(id) => comTransicao(() => setAberto(id))}
     />
   ))
 
@@ -26,9 +29,9 @@ export default function GaleriaPortfolio({ itens, modo = 'grade', rotulo, classN
     <>
       {modo === 'grade' && <div className={`grid items-start ${className}`}>{cards}</div>}
       {modo === 'cases' && (
-        <Carrossel rotulo={rotulo} className="flex items-start gap-3 md:grid md:grid-cols-4 md:gap-4 lg:gap-5 *:w-[68vw] *:max-w-72 md:*:w-auto md:*:max-w-none *:shrink-0 *:snap-start">
+        <div role="group" aria-label={rotulo} className="grid grid-cols-2 md:grid-cols-4 items-start gap-3 md:gap-4 lg:gap-5 pb-5">
           {cards}
-        </Carrossel>
+        </div>
       )}
       {modo === 'reels' && (
         <Carrossel rotulo={rotulo} className="flex items-start gap-3 md:gap-4 *:w-[56vw] *:max-w-56 *:shrink-0 *:snap-start">

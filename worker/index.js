@@ -1,9 +1,10 @@
 import { autenticar } from './auth.js'
-import { MAX_CAPA, MAX_RETRATO, MAX_TOPO, MAX_TOTAL, PESSOAS, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
+import { MAX_CAPA, MAX_POR_CARD, MAX_RETRATO, MAX_TOPO, MAX_TOTAL, PESSOAS, TIPOS_ACEITOS, erroDoArquivo, erroDoNome, erroDosDados, lerVaga } from '../src/constants/midia.js'
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const ROTA_MIDIA = new RegExp(`^/midia/(${UUID}(?:-capa)?)$`)
-const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})(/capa)?$`)
+const ROTA_ITEM = new RegExp(`^/api/admin/midias/(${UUID})(/arquivos|/ordem)?$`)
+const ROTA_ARQUIVO = new RegExp(`^/api/admin/arquivos/(${UUID})(/capa)?$`)
 const ROTA_RETRATO = new RegExp(`^/api/admin/dupla/(${PESSOAS.join('|')})$`)
 const ID_VALIDO = new RegExp(`^${UUID}$`)
 
@@ -11,18 +12,28 @@ const json = (dados, status = 200, cache = 'no-store') =>
   Response.json(dados, { status, headers: { 'Cache-Control': cache } })
 const erro = (mensagem, status) => json({ erro: mensagem }, status)
 
-const paraSite = (m) => ({
-  id: m.id,
-  titulo: m.titulo,
-  categoria: m.categoria,
-  tipo: m.tipo,
-  vaga: m.vaga,
-  url: `/midia/${m.id}`,
-  capa: m.capa ? `/midia/${m.id}-capa` : null,
+const arquivoParaSite = (a) => ({
+  id: a.id,
+  tipo: a.tipo,
+  url: `/midia/${a.id}`,
+  capa: a.capa ? `/midia/${a.id}-capa` : null,
 })
 
-const listar = async (env) =>
-  (await env.DB.prepare('SELECT * FROM midias ORDER BY ordem, criado_em DESC').all()).results
+// O card com o carrossel em `arquivos`. O primeiro também vai solto (tipo, url, capa),
+// para páginas que já estavam abertas na versão anterior.
+const paraSite = ({ id, titulo, categoria, vaga, arquivos }) => {
+  const lista = arquivos.map(arquivoParaSite)
+  return { ...lista[0], id, titulo, categoria, vaga, arquivos: lista }
+}
+
+async function listar(env) {
+  const [cards, arquivos] = await env.DB.batch([
+    env.DB.prepare('SELECT id, titulo, categoria, vaga FROM midias ORDER BY ordem, criado_em DESC'),
+    env.DB.prepare('SELECT * FROM arquivos ORDER BY midia_id, ordem'),
+  ])
+  const porCard = Object.groupBy(arquivos.results, (a) => a.midia_id)
+  return cards.results.filter((c) => porCard[c.id]).map((c) => ({ ...c, arquivos: porCard[c.id] }))
+}
 
 const listarNomes = async (env) =>
   (await env.DB.prepare('SELECT nome FROM vagas ORDER BY vaga').all()).results.map((v) => v.nome)
@@ -36,7 +47,7 @@ async function listarRetratos(env) {
 
 // Bytes ocupados pelas mídias. As fotos da dupla e as capas são pequenas e ficam de fora.
 const somarUso = async (env) =>
-  (await env.DB.prepare('SELECT (SELECT COALESCE(SUM(tamanho), 0) FROM midias) + (SELECT COALESCE(SUM(tamanho), 0) FROM topo) AS total').first()).total
+  (await env.DB.prepare('SELECT (SELECT COALESCE(SUM(tamanho), 0) FROM arquivos) + (SELECT COALESCE(SUM(tamanho), 0) FROM topo) AS total').first()).total
 
 // { url, capa } do vídeo do topo enviado pelo painel, ou null.
 async function buscarTopo(env) {
@@ -94,7 +105,7 @@ async function admin(request, env, url) {
       nomes,
       fotos,
       topo,
-      itens: itens.map((m) => ({ ...paraSite(m), tamanho: m.tamanho })),
+      itens: itens.map(paraSite),
       usado,
       limite: MAX_TOTAL,
     })
@@ -111,58 +122,107 @@ async function admin(request, env, url) {
   if (pessoa && method === 'PUT') return trocarRetrato(request, env, pessoa)
   if (pessoa && method === 'DELETE') return tirarRetrato(env, pessoa)
 
-  const [, id, capa] = pathname.match(ROTA_ITEM) ?? []
-  if (capa) return method === 'PUT' ? guardarCapa(request, env, id) : erro('Não encontrado.', 404)
+  const [, arquivo, capa] = pathname.match(ROTA_ARQUIVO) ?? []
+  if (capa && method === 'PUT') return guardarCapa(request, env, arquivo)
+  if (arquivo && !capa && method === 'DELETE') return excluirArquivo(env, arquivo)
+
+  const [, id, parte] = pathname.match(ROTA_ITEM) ?? []
+  if (parte === '/arquivos' && method === 'POST') return enviarArquivo(request, env, id)
+  if (parte === '/ordem' && method === 'PUT') return ordenar(request, env, 'arquivos', id)
+  if (parte) return erro('Não encontrado.', 404)
   if (id && method === 'PATCH') return editar(request, env, id)
   if (id && method === 'DELETE') {
-    const { meta } = await env.DB.prepare('DELETE FROM midias WHERE id = ?').bind(id).run()
-    if (!meta.changes) return erro('Esse item não existe mais.', 404)
-    await env.MIDIAS.delete([id, `${id}-capa`])
+    const [arquivos, , cards] = await env.DB.batch([
+      env.DB.prepare('SELECT id FROM arquivos WHERE midia_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM arquivos WHERE midia_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM midias WHERE id = ?').bind(id),
+    ])
+    if (!cards.meta.changes) return erro('Esse item não existe mais.', 404)
+    await env.MIDIAS.delete(arquivos.results.flatMap((a) => [a.id, `${a.id}-capa`]))
     return json({ ok: true })
   }
   return erro('Não encontrado.', 404)
 }
 
+// Guarda o corpo do pedido no R2 e chama `registrar(id, tipo, tamanho)`, que devolve os
+// comandos do banco. Se o banco falhar, o arquivo sai: nada fica solto ocupando espaço.
+async function guardarArquivo(request, env, registrar) {
+  const type = request.headers.get('Content-Type') ?? ''
+  const size = Number(request.headers.get('Content-Length'))
+  const problema = erroDoArquivo({ type, size })
+  if (problema) return erro(problema, 400)
+  if ((await somarUso(env)) + size > MAX_TOTAL) return erro('O espaço grátis acabou. Exclua algum item antes.', 409)
+
+  const id = crypto.randomUUID()
+  const salvo = await env.MIDIAS.put(id, request.body, { httpMetadata: { contentType: type } })
+  try {
+    await env.DB.batch(registrar(id, TIPOS_ACEITOS[type], salvo.size))
+  } catch (e) {
+    await env.MIDIAS.delete(id)
+    throw e
+  }
+  return json({ id }, 201)
+}
+
+// Card novo com o primeiro arquivo, que usa o mesmo id.
 async function enviar(request, env, url) {
   const dados = {
     titulo: url.searchParams.get('titulo') ?? '',
     categoria: url.searchParams.get('categoria') ?? '',
     vaga: lerVaga(url.searchParams.get('vaga')),
   }
-  const type = request.headers.get('Content-Type') ?? ''
-  const size = Number(request.headers.get('Content-Length'))
-  const problema = erroDosDados(dados) ?? erroDoArquivo({ type, size })
+  const problema = erroDosDados(dados)
   if (problema) return erro(problema, 400)
-
-  if ((await somarUso(env)) + size > MAX_TOTAL) return erro('O espaço grátis acabou. Exclua algum item antes.', 409)
-
-  const id = crypto.randomUUID()
-  const salvo = await env.MIDIAS.put(id, request.body, { httpMetadata: { contentType: type } })
-  try {
+  return guardarArquivo(request, env, (id, tipo, tamanho) => [
     // Quem ocupava o espaço vai para Avulsos: nada se perde.
-    await env.DB.batch([
-      env.DB.prepare('UPDATE midias SET vaga = NULL WHERE vaga = ?').bind(dados.vaga),
-      env.DB.prepare(
-        `INSERT INTO midias (id, titulo, categoria, tipo, tamanho, vaga, ordem)
-         VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MIN(ordem), 0) - 1 FROM midias))`,
-      ).bind(id, dados.titulo.trim(), dados.categoria, TIPOS_ACEITOS[type], salvo.size, dados.vaga),
-    ])
-  } catch (e) {
-    await env.MIDIAS.delete(id) // não deixa arquivo solto ocupando espaço
-    throw e
+    env.DB.prepare('UPDATE midias SET vaga = NULL WHERE vaga = ?').bind(dados.vaga),
+    env.DB.prepare(
+      `INSERT INTO midias (id, titulo, categoria, tipo, tamanho, vaga, ordem)
+       VALUES (?, ?, ?, ?, ?, ?, (SELECT COALESCE(MIN(ordem), 0) - 1 FROM midias))`,
+    ).bind(id, dados.titulo.trim(), dados.categoria, tipo, tamanho, dados.vaga),
+    env.DB.prepare('INSERT INTO arquivos (id, midia_id, tipo, tamanho, ordem) VALUES (?1, ?1, ?2, ?3, 0)').bind(id, tipo, tamanho),
+  ])
+}
+
+// Mais um arquivo no fim do carrossel de um card.
+async function enviarArquivo(request, env, card) {
+  const atual = await env.DB.prepare(
+    'SELECT (SELECT COUNT(*) FROM arquivos WHERE midia_id = midias.id) AS total FROM midias WHERE id = ?',
+  )
+    .bind(card)
+    .first()
+  if (!atual) return erro('Esse item não existe mais.', 404)
+  if (atual.total >= MAX_POR_CARD) return erro(`Cada card aceita até ${MAX_POR_CARD} fotos e vídeos.`, 409)
+  return guardarArquivo(request, env, (id, tipo, tamanho) => [
+    env.DB.prepare(
+      `INSERT INTO arquivos (id, midia_id, tipo, tamanho, ordem)
+       VALUES (?1, ?2, ?3, ?4, (SELECT COALESCE(MAX(ordem), -1) + 1 FROM arquivos WHERE midia_id = ?2))`,
+    ).bind(id, card, tipo, tamanho),
+  ])
+}
+
+// Tira um arquivo do carrossel. O último não sai por aqui: aí é o card que se exclui.
+async function excluirArquivo(env, id) {
+  const { meta } = await env.DB.prepare(
+    `DELETE FROM arquivos WHERE id = ?1
+     AND (SELECT COUNT(*) FROM arquivos WHERE midia_id = (SELECT midia_id FROM arquivos WHERE id = ?1)) > 1`,
+  )
+    .bind(id)
+    .run()
+  if (!meta.changes) {
+    const existe = await env.DB.prepare('SELECT 1 FROM arquivos WHERE id = ?').bind(id).first()
+    return existe ? erro('O card precisa de pelo menos uma foto ou vídeo.', 409) : erro('Esse arquivo não existe mais.', 404)
   }
-  return json({ id }, 201)
+  await env.MIDIAS.delete([id, `${id}-capa`])
+  return json({ ok: true })
 }
 
 async function guardarCapa(request, env, id) {
-  const size = Number(request.headers.get('Content-Length'))
-  if (request.headers.get('Content-Type') !== 'image/jpeg' || !(size > 0) || size > MAX_CAPA) {
-    return erro('Capa inválida.', 400)
-  }
-  const item = await env.DB.prepare('SELECT tipo FROM midias WHERE id = ?').bind(id).first()
-  if (item?.tipo !== 'video') return erro('Esse vídeo não existe mais.', 404)
+  if (imagemInvalida(request, ['image/jpeg'], MAX_CAPA)) return erro('Capa inválida.', 400)
+  const arquivo = await env.DB.prepare('SELECT tipo FROM arquivos WHERE id = ?').bind(id).first()
+  if (arquivo?.tipo !== 'video') return erro('Esse vídeo não existe mais.', 404)
   await env.MIDIAS.put(`${id}-capa`, request.body, { httpMetadata: { contentType: 'image/jpeg' } })
-  await env.DB.prepare('UPDATE midias SET capa = 1 WHERE id = ?').bind(id).run()
+  await env.DB.prepare('UPDATE arquivos SET capa = 1 WHERE id = ?').bind(id).run()
   return json({ ok: true })
 }
 
@@ -275,17 +335,18 @@ async function editar(request, env, id) {
   return json({ ok: true })
 }
 
-async function ordenar(request, env) {
+// `tabela`: 'midias' (avulsos) ou 'arquivos' (carrossel do card `dono`).
+async function ordenar(request, env, tabela = 'midias', dono = null) {
   const ids = (await lerJson(request))?.ids
   if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || !ids.every((i) => typeof i === 'string')) {
     return erro('Dados inválidos.', 400)
   }
   // Uma consulta só: mantém a troca atômica e longe do limite de consultas.
   await env.DB.prepare(
-    `UPDATE midias SET ordem = (SELECT key FROM json_each(?1) WHERE value = midias.id)
-     WHERE id IN (SELECT value FROM json_each(?1))`,
+    `UPDATE ${tabela} SET ordem = (SELECT key FROM json_each(?1) WHERE value = ${tabela}.id)
+     WHERE id IN (SELECT value FROM json_each(?1)) AND ${tabela === 'arquivos' ? 'midia_id = ?2' : '?2 IS NULL'}`,
   )
-    .bind(JSON.stringify(ids))
+    .bind(JSON.stringify(ids), dono)
     .run()
   return json({ ok: true })
 }

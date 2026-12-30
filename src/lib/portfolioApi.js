@@ -33,6 +33,9 @@ async function chamar(caminho, { metodo = 'GET', dados } = {}) {
   return interpretar(resp.status, resp.headers.get('Content-Type'), await resp.text())
 }
 
+const paraMidia = (a) => ({ id: a.id, kind: a.tipo === 'video' ? 'file' : 'foto', src: a.url, capa: a.capa })
+
+// `midias` é o carrossel do card; `midia` é a primeira.
 export const paraCard = (m) => ({
   id: m.id,
   titulo: m.titulo,
@@ -40,7 +43,8 @@ export const paraCard = (m) => ({
   tag: FILTROS.find((f) => f.id === m.categoria)?.label ?? '',
   isRealtime: m.categoria === 'realtime',
   vaga: m.vaga,
-  midia: { kind: m.tipo === 'video' ? 'file' : 'foto', src: m.url, capa: m.capa },
+  midias: m.arquivos.map(paraMidia),
+  midia: paraMidia(m.arquivos[0]),
 })
 
 export async function listarPortfolio() {
@@ -63,7 +67,7 @@ async function enviarImagem(caminho, imagem) {
   }
   return interpretar(resp.status, resp.headers.get('Content-Type'), await resp.text())
 }
-export const enviarCapa = (id, capa) => enviarImagem(`/api/admin/midias/${id}/capa`, capa)
+export const enviarCapa = (id, capa) => enviarImagem(`/api/admin/arquivos/${id}/capa`, capa)
 export const trocarRetrato = (pessoa, foto) => enviarImagem(`/api/admin/dupla/${pessoa}`, foto)
 export const tirarRetrato = (pessoa) => chamar(`/api/admin/dupla/${pessoa}`, { metodo: 'DELETE' })
 
@@ -74,6 +78,10 @@ export async function trocarTopo({ arquivo, capa }, aoProgredir) {
 }
 export const tirarTopo = () => chamar('/api/admin/topo', { metodo: 'DELETE' })
 
+export const excluirArquivo = (id) => chamar(`/api/admin/arquivos/${id}`, { metodo: 'DELETE' })
+export const ordenarArquivos = (card, ids) => chamar(`/api/admin/midias/${card}/ordem`, { metodo: 'PUT', dados: { ids } })
+export const enviarArquivo = (card, arquivo, aoProgredir) =>
+  enviarComProgresso('POST', `/api/admin/midias/${card}/arquivos`, arquivo, aoProgredir)
 export const excluirMidia = (id) => chamar(`/api/admin/midias/${id}`, { metodo: 'DELETE' })
 export const renomearVagas = (nomes) => chamar('/api/admin/vagas', { metodo: 'PUT', dados: { nomes } })
 export const ordenarMidias = (ids) => chamar('/api/admin/ordem', { metodo: 'PUT', dados: { ids } })

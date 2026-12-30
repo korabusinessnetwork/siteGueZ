@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CASES_DESTAQUE, cardsDaHome, filtrosComItens, montarPortfolio, montarVagas, videosParaReels } from './portfolio.js'
+import { CASES_DESTAQUE, cardsDaHome, filtrosComItens, montarPortfolio, montarVagas, soltarMidias, videosParaReels } from './portfolio.js'
 
 const item = (titulo, vaga = null, cat = 'foto') => ({ id: titulo, titulo, vaga, cat })
 const titulos = (itens) => itens.map((i) => i.titulo)
@@ -29,10 +29,18 @@ it('no portfólio completo, avulsos vêm depois', () => {
 })
 
 it('faixa de reels só aparece com 5 vídeos ou mais, e só com vídeos', () => {
-  const video = (i) => ({ ...item(`V${i}`), midia: { kind: 'file' } })
-  const foto = { ...item('F'), midia: { kind: 'foto' } }
+  const video = (i) => ({ ...item(`V${i}`), midias: [{ id: `v${i}`, kind: 'file' }] })
+  const foto = { ...item('F'), midias: [{ id: 'f', kind: 'foto' }] }
   expect(videosParaReels([1, 2, 3, 4].map(video).concat(foto))).toEqual([])
   expect(videosParaReels([1, 2, 3, 4, 5].map(video).concat(foto, item('vazio')))).toHaveLength(5)
+})
+
+it('solta os arquivos do carrossel na ordem, com o nome do card', () => {
+  const card = { ...item('A'), midias: [{ id: 'a1', kind: 'foto' }, { id: 'a2', kind: 'file' }] }
+  expect(soltarMidias([card, item('vazio')]).map((i) => [i.id, i.titulo, i.midia.kind])).toEqual([
+    ['a1', 'A', 'foto'],
+    ['a2', 'A', 'file'],
+  ])
 })
 
 it('só mostra filtros quando há o que filtrar', () => {

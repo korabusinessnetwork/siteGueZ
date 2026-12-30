@@ -38,10 +38,14 @@ export const cardsDaHome = (itens, nomes) =>
 // Portfólio completo: página inicial primeiro, avulsos depois.
 export const montarPortfolio = (itens, nomes) => [...cardsDaHome(itens, nomes), ...itens.filter((i) => !i.vaga)]
 
+// Cada foto ou vídeo por si, na ordem dos cards: é o que o player percorre.
+export const soltarMidias = (itens) =>
+  itens.flatMap((item) => (item.midias ?? []).map((midia) => ({ ...item, id: midia.id, midia, midias: [midia] })))
+
 // Vídeos da faixa estilo reels, que só aparece quando há o bastante para arrastar.
 export const MINIMO_REELS = 5
 export function videosParaReels(itens) {
-  const videos = itens.filter((i) => i.midia?.kind === 'file')
+  const videos = soltarMidias(itens).filter((i) => i.midia.kind === 'file')
   return videos.length >= MINIMO_REELS ? videos : []
 }
 

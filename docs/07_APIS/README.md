@@ -17,7 +17,10 @@
 | `GET /api/admin/midias` | login | lista e espaço usado |
 | `POST /api/admin/midias?titulo&categoria&vaga` | login | envia o arquivo no corpo |
 | `PATCH` / `DELETE /api/admin/midias/:id` | login | edita (inclui `vaga`, com troca de lugar) / exclui |
-| `PUT /api/admin/midias/:id/capa` | login | grava a capa JPEG do vídeo |
+| `PUT /api/admin/arquivos/:id/capa` | login | grava a capa JPEG do vídeo |
+| `POST /api/admin/midias/:id/arquivos` | login | mais uma foto ou vídeo no card (até 20) |
+| `PUT /api/admin/midias/:id/ordem` | login | ordem do carrossel do card |
+| `DELETE /api/admin/arquivos/:id` | login | tira um arquivo do card; o último não sai |
 | `PUT /api/admin/vagas` | login | muda nomes dos espaços (`{ nomes: { "3": "..." } }`) |
 | `PUT /api/admin/ordem` | login | grava a ordem dos avulsos (`{ ids }`) |
 

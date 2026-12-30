@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaExpand, FaPause, FaPlay, FaVolumeHigh, FaVolumeXmark } from 'react-icons/fa6'
-
-const prefereParado = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData)
+import { prefereParado } from '../lib/movimento.js'
 
 const TEMPO_DA_OPCAO = 4000 // ms até a opção de tela cheia sumir
 

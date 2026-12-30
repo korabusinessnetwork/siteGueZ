@@ -1,4 +1,4 @@
-import { FaPlay, FaPlus } from 'react-icons/fa6'
+import { FaImages, FaPlay, FaPlus } from 'react-icons/fa6'
 
 // Parte de cima dos cartões do painel: a foto, a capa do vídeo ou o convite.
 export default function MidiaDoCartao({ item, espaco }) {
@@ -22,7 +22,12 @@ export default function MidiaDoCartao({ item, espaco }) {
           {espaco}
         </span>
       )}
-      {item?.tipo === 'video' && (
+      {item?.arquivos.length > 1 ? (
+        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 h-8 px-2.5 rounded-pill bg-laranja-cta text-papel text-[13px] font-bold">
+          <FaImages size={13} aria-hidden="true" /> {item.arquivos.length}
+          <span className="sr-only"> fotos e vídeos</span>
+        </span>
+      ) : item?.tipo === 'video' && (
         <span className="absolute bottom-2 right-2 grid place-items-center w-8 h-8 rounded-full bg-laranja-cta text-papel">
           <FaPlay className="ml-0.5" size={11} aria-hidden="true" />
         </span>

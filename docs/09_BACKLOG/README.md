@@ -26,6 +26,7 @@ Objetivo: um site institucional + portfólio que gera contato. Status:
 - [x] Correção da recusa de MP4 bom no painel, no ar desde 2026-12-29.
 - [x] Conversão de H.265 no painel, no ar desde 2026-12-29.
 - [ ] Testar a conversão de H.265 em iPhone e Android de verdade.
+- [ ] Publicar: carrossel nos cards (migration 0007). Pronto na branch.
 - [ ] Painel, próximos: várias fotos por envio, lixeira, escolher capa do vídeo, editar
       depoimentos, várias fotos por case.
 - [x] Título e descrição por página, prévia de link (OG) única para o site, robots e sitemap.

@@ -68,6 +68,17 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 - Alternativas descartadas: aceitar H.265 como está (não toca para parte dos visitantes)
   e converter no servidor (pago).
 
+## Carrossel no card (2026-12-30)
+- Cada card aceita até 20 fotos e vídeos, na tabela `arquivos` (migration 0007, **antes**
+  do deploy; repetir o `INSERT OR IGNORE` dela logo depois, para pegar o que foi enviado
+  no intervalo). `midias` segue sendo o card.
+- Passa sozinho: foto 4 s, vídeo sem som até o fim; 6 s de espera depois que alguém mexe.
+  Não anda fora da tela, com o player aberto, com o foco do teclado, com animações
+  desligadas ou com economia de dados. Só o vídeo da vez é baixado.
+- Os cases da Home deixaram de ser faixa de arrastar no celular (dois a dois): o gesto é
+  do carrossel. A faixa "Para assistir" mostra cada vídeo solto, sem carrossel dentro.
+- Voltar ao Worker anterior funciona, mas ele só mostra o arquivo que criou o card.
+
 ## Consequências
 - O R2 pede forma de pagamento cadastrada, mesmo no uso grátis.
 - Enquanto não houver mídia no painel, o site mostra os itens de `src/constants/portfolio.js`.
