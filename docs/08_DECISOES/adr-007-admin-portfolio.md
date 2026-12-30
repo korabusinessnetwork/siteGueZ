@@ -70,8 +70,8 @@ dentro do site, sem mexer em código e, de preferência, de graça.
 
 ## Carrossel no card (2026-12-30)
 - Cada card aceita até 20 fotos e vídeos, na tabela `arquivos` (migration 0007, **antes**
-  do deploy; repetir o `INSERT OR IGNORE` dela logo depois, para pegar o que foi enviado
-  no intervalo). `midias` segue sendo o card.
+  do deploy; repetir a cópia logo depois só para card sem arquivo, para pegar o que foi
+  enviado no intervalo). `midias` segue sendo o card.
 - Passa sozinho: foto 4 s, vídeo sem som até o fim; 6 s de espera depois que alguém mexe.
   Não anda fora da tela, com o player aberto, com o foco do teclado, com animações
   desligadas ou com economia de dados. Só o vídeo da vez é baixado.
